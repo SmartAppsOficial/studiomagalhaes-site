@@ -248,7 +248,7 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
         ${temRetirada() && (temLocal() || temCorreios()) ? `<p style="margin-top:8px">${L.tipo === 'loja' ? 'Retirada na loja.' : 'Retirada no balcão.'}</p>` : ''}</div>
     </div>
     <div class="rodape-base"><span>© ${new Date().getFullYear()} ${esc(V.nome)}</span>
-      <span>Catálogo digital por Studio Magalhães · <a href="admin.html${esc(HASH_AMOSTRA)}">Área da loja</a></span></div>`;
+      <span>Catálogo digital por <a class="rodape-studio" href="https://studiomagalhaes.com.br/negocios/?utm_source=catalogo&utm_medium=rodape&utm_campaign=divulgacao" target="_blank" rel="noopener">Studio Magalhães</a> · <a href="admin.html${esc(HASH_AMOSTRA)}">Área da loja</a></span></div>`;
   }
   function renderBarra() {
     const n = totalItens();

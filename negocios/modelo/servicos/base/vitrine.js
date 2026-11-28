@@ -296,7 +296,7 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       <div><h3>Atendimento</h3><p>${txtAtend.join('<br>')}</p></div>
     </div>
     <div class="rodape-base"><span>© ${new Date().getFullYear()} ${esc(V.nome)}</span>
-      <span>Site de Serviços por Studio Magalhães · <a href="admin.html${esc(HASH_AMOSTRA)}">Área do negócio</a></span></div>`;
+      <span>Site de Serviços por <a class="rodape-studio" href="https://studiomagalhaes.com.br/negocios/?utm_source=servicos&utm_medium=rodape&utm_campaign=divulgacao" target="_blank" rel="noopener">Studio Magalhães</a> · <a href="admin.html${esc(HASH_AMOSTRA)}">Área do negócio</a></span></div>`;
   }
 
   function renderBarra() {

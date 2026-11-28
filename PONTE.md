@@ -105,6 +105,10 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 28/11/2026 (noite), Claude do Paulo (negócios: planos prontos e divulgação no rodapé)
+- `/negocios/` ganhou a seção **"Pronto para o seu ramo"** (`#prontos`, item "Planos" no menu). São dois cartões: **Catálogo digital** e **Site de serviços**, a partir de R$ 49,90/mês, sem taxa de criação, com a nota de permanência mínima de 6 meses. Ainda não há link para os modelos, a pedido do Paulo. O botão "Quero o meu" leva ao pedido com o objetivo já marcado.
+- Rodapé de todo catálogo e site de serviços (`negocios/modelo/*/base/vitrine.js`): "Studio Magalhães" virou link para `/negocios/`, com `utm_source=catalogo|servicos`.
+
 ### 28/11/2026, Claude do Paulo (negócios: editar cliente fechado no pincel)
 - Na área "Clientes fechados" (`negocios/clientes/`), o botão da ficha virou **"Abrir e editar no pincel"**: abre o modelo do cliente no app de modelos em modo "Editando o cliente fechado", e o botão **"Salvar alterações no cliente"** grava o visual e o catálogo de volta na ficha (`fechamentos`, só com o login do Paulo). Cache `sm-clientes-4`.
 - No motor do Catálogo digital (`negocios/modelo/catalogo/base/`): opção nova no pincel, **Visual → Detalhe dos títulos → "Estrela e letras espaçadas"** (usada na Jansen Joias), que também vai no link de amostra; e `previaCliente` para lojas de clientes mostrarem "Prévia para <loja>" na faixa.

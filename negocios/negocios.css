@@ -128,6 +128,16 @@ h1,h2,h3,p{margin:0}a{color:var(--azul-claro);text-decoration:none}
 .bloco .link{margin-top:auto;padding-top:24px;font-size:15px}
 .bloco .num{position:absolute;right:30px;bottom:18px;font:800 110px/1 var(--t);letter-spacing:-.06em;color:rgba(12,26,54,.05);transform:translateZ(-20px)}
 .bloco.escuro .num{color:rgba(255,255,255,.06)}
+/* Prontos para usar: preço dos planos */
+.prontos{padding-top:0}
+.bloco .preco{margin-top:22px;display:flex;flex-direction:column;gap:2px;transform:translateZ(24px)}
+.bloco .preco small{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+.bloco .preco b{font:800 40px/1.05 var(--t);letter-spacing:-.04em;color:var(--texto)}
+.bloco .preco b em{font:600 17px var(--f);font-style:normal;letter-spacing:0;color:var(--suave);margin-left:4px}
+.bloco .preco span{display:inline-block;align-self:flex-start;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--ciano-suave);color:var(--ciano-forte);font-size:13px;font-weight:700}
+.bloco.escuro .preco small,.bloco.escuro .preco b em{color:#a9b7cf}
+.bloco.escuro .preco b{color:#fff}
+.bloco.escuro .preco span{background:rgba(79,195,200,.16);color:var(--ciano)}
 
 /* ===== Montagem 3D: toca sozinha quando a seção aparece ===== */
 .montagem{padding:110px 0;background:linear-gradient(180deg,#fff,var(--papel) 30%,var(--papel) 70%,#fff);position:relative}
