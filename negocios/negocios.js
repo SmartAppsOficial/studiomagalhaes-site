@@ -358,6 +358,11 @@
     else limparErro(campoOutros);
   });
   objetivos.forEach((o) => o.addEventListener("change", () => { $("#erro-obj").textContent = ""; }));
+  // Botões dos planos prontos já marcam o objetivo certo no pedido.
+  $$("[data-objetivo]").forEach((el) => el.addEventListener("click", () => {
+    const o = objetivos.find((x) => x.value === el.dataset.objetivo);
+    if (o && !o.checked) { o.checked = true; o.dispatchEvent(new Event("change", { bubbles: true })); }
+  }));
 
   // "Já tem site?" abre o endereço
   $$('input[name="temSite"]', form).forEach((rd) => rd.addEventListener("change", () => {

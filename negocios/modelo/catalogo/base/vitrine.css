@@ -233,6 +233,7 @@ body[data-grade="compacto"] .prod-mais { width: 28px; height: 28px; border-radiu
 .rodape a { color: #fff; }
 .rodape-base { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; font-size: .8rem; color: rgba(255,255,255,.5); }
 .rodape-base a { color: rgba(255,255,255,.7); }
+.rodape-base a.rodape-studio { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Barra do carrinho */
 .barra { position: fixed; left: 50%; bottom: 16px; z-index: 50; translate: -50% 0; width: min(520px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border: 0; border-radius: 20px; background: var(--tinta); color: var(--fundo); box-shadow: 0 20px 40px -14px rgba(0,0,0,.6); animation: sobe .35s cubic-bezier(.2,.8,.2,1); }
