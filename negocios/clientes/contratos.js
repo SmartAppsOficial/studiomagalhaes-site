@@ -87,7 +87,8 @@ async function salvar(c, msg = "Contrato salvo") {
   const { fs, db } = ctx.fb;
   const doc = { titulo: c.titulo || c.dados.loja || c.dados.clienteNome || "Contrato", cliente: c.dados.clienteNome || "", loja: c.dados.loja || "",
     produto: c.dados.produto, status: c.status || "rascunho", fechamentoId: c.fechamentoId || "",
-    dados: JSON.stringify(c.dados), clausulas: JSON.stringify(c.clausulas || {}), extras: JSON.stringify(c.extras || []), atualizadoEm: fs.serverTimestamp() };
+    dados: JSON.stringify(c.dados), clausulas: JSON.stringify(c.clausulas || {}), extras: JSON.stringify(c.extras || []), atualizadoEm: fs.serverTimestamp(),
+    ...(c.asaas ? { asaas: c.asaas } : {}) };
   try {
     if (c.id) await fs.setDoc(fs.doc(db, "contratos", c.id), doc, { merge: true });
     else { const r = await fs.addDoc(fs.collection(db, "contratos"), { ...doc, criadoEm: fs.serverTimestamp() }); c.id = r.id; }
@@ -171,6 +172,7 @@ function abrirEditor(c) {
       <input class="entrada ed-titulo" data-titulo value="${esc(atual.titulo || "")}" placeholder="Nome do contrato (ex.: Burguer da Praça)">
       <select class="entrada ed-status" data-status>${Object.entries(STATUS).map(([v, n]) => `<option value="${v}"${atual.status === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <div class="ed-acoes"><button type="button" class="btn" data-copiar>${ctx.ic("link")}Copiar texto</button><button type="button" class="btn" data-imprimir>${ctx.ic("abrir")}PDF / imprimir</button>
+      <button type="button" class="btn" data-asaas>${ctx.ic("salvar")}Cobrança no Asaas</button>
       <button type="button" class="btn btn-p" data-salvar>${ctx.ic("salvar")}Salvar</button></div></header>
     <div class="ed-abas"><button type="button" data-ver="form" aria-pressed="true">Preencher</button><button type="button" data-ver="previa" aria-pressed="false">Ver contrato</button></div>
     <div class="ed-corpo"><div class="ed-form" data-form></div><div class="ed-previa" data-previa></div></div>`;
@@ -202,6 +204,7 @@ function abrirEditor(c) {
     if (d.ver) { $$("[data-ver]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); el.dataset.ver = d.ver; }
     if (d.copiar !== undefined) { try { await navigator.clipboard.writeText(textoContrato(atual)); ctx.toast("Texto do contrato copiado"); } catch { ctx.toast("Não deu para copiar"); } }
     if (d.imprimir !== undefined) imprimir();
+    if (d.asaas !== undefined) await cobrancaAsaas();
     if (d.editarCl) { const box = $(`[data-caixa="${d.editarCl}"]`, el); box.hidden = !box.hidden; }
     if (d.padraoCl) { delete (atual.clausulas[d.padraoCl] || {}).texto; renderForm(el); renderPrevia(el); }
     if (d.novaCl !== undefined) { atual.extras.push({ id: "x" + Date.now(), titulo: "Nova cláusula", texto: "" }); renderForm(el); renderPrevia(el); $("[data-extras]", el).lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" }); }
@@ -302,9 +305,84 @@ function imprimir() {
   w.document.close();
 }
 
+// ---------- Cobrança no Asaas (pelo servidor das lojas) ----------
+// O servidor (api.sitesm.com.br) confere o login Google deste painel e fala com o Asaas.
+// A chave do Asaas nunca passa por aqui.
+const API_LOJAS = window.SM_API_LOJAS || "https://api.sitesm.com.br";
+const ERROS_ASAAS = {
+  login: "O servidor não reconheceu o seu login. Saia e entre de novo.",
+  "sem-chave-asaas": "A chave do Asaas ainda não foi colocada no servidor.",
+  loja: "Escolha a loja.", "loja-nao-existe": "Essa loja não existe no servidor.",
+  nome: "Preencha o nome.", "cpf-cnpj": "CPF ou CNPJ incompleto.", email: "E-mail inválido.",
+  valor: "Valor inválido.", vencimento: "Data do 1º vencimento inválida (não pode ser no passado).",
+  "ja-tem-assinatura": "Essa loja já tem assinatura no Asaas. Marque “Substituir” para criar outra."
+};
+async function chamarApi(caminho, corpo) {
+  const token = await ctx.fb.a.currentUser.getIdToken();
+  const r = await fetch(API_LOJAS + caminho, { method: corpo ? "POST" : "GET", headers: { Authorization: "Bearer " + token, ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.erro || "falha"), { codigo: j.erro, detalhe: j.detalhe });
+  return j;
+}
+function proximoVencimento(dia) {
+  const n = Math.min(28, Math.max(1, parseInt(dia, 10) || 10)), h = new Date();
+  let d = new Date(h.getFullYear(), h.getMonth(), n);
+  if (d <= h) d = new Date(h.getFullYear(), h.getMonth() + 1, n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+async function cobrancaAsaas() {
+  const d = atual.dados;
+  const j = janela("Cobrança no Asaas", `<p class="resumo" data-carregando>Conferindo o servidor…</p>`);
+  let info;
+  try { info = await chamarApi("/studio/asaas/info"); }
+  catch (e) { $(".folha-corpo", j.el).innerHTML = `<p class="erro">${esc(ERROS_ASAAS[e.codigo] || (navigator.onLine ? "Não deu para falar com o servidor das lojas." : "Sem internet."))}</p>`; return; }
+  const teste = info.ambiente !== "producao";
+  const sub = String(d.siteEndereco || "").toLowerCase().replace(/^https?:\/\//, "").split(".sitesm.")[0].split("/")[0];
+  const slug = String(d.loja || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const escolhida = (info.lojas.find((l) => l.id === sub) || info.lojas.find((l) => l.id === slug) || {}).id || "";
+  const ja = atual.asaas && atual.asaas[info.ambiente];
+  const desc = `Mensalidade ${d.produto === "premium" ? "Site premium" : "Catálogo digital"} · ${d.loja || ""} · Studio Magalhães`.slice(0, 200);
+  const cmp = (k, nome, v, extra = "") => `<label class="campo"><span>${nome}</span><input class="entrada" data-a="${k}" value="${esc(v ?? "")}" ${extra}></label>`;
+  $(".folha-corpo", j.el).innerHTML = `
+    <p class="selo" data-s="${teste ? "producao" : "no-ar"}" style="display:inline-block;margin-bottom:10px">${teste ? "Ambiente de TESTE (sandbox): nada é cobrado de verdade" : "Conta REAL do Asaas: a cobrança vai para o cliente"}</p>
+    ${!info.chave ? `<p class="erro">A chave do Asaas ainda não foi colocada no servidor (npx wrangler secret put ASAAS_API_KEY).</p>` : ""}
+    ${ja ? `<p class="resumo">Este contrato já criou a assinatura <b>${esc(ja.assinatura)}</b> (R$ ${esc(String(ja.valor).replace(".", ","))}/mês, 1º vencimento ${esc(ja.vencimento)}).</p>` : ""}
+    <p class="resumo">Confira os dados tirados do contrato. Ao confirmar, o servidor cria o cliente e a assinatura mensal no Asaas e liga à loja.</p>
+    <div class="form-grade">
+      <label class="campo"><span>Loja no servidor</span><select class="entrada" data-a="loja"><option value="">Escolha…</option>${info.lojas.map((l) => `<option value="${esc(l.id)}"${l.id === escolhida ? " selected" : ""}>${esc(l.nome)} (${esc(l.id)})${l.assinatura ? " · já tem assinatura" : ""}</option>`).join("")}</select></label>
+      ${cmp("nome", "Nome ou razão social", d.clienteNome)}${cmp("cpfCnpj", "CPF ou CNPJ", d.clienteDoc, 'inputmode="numeric"')}
+      ${cmp("email", "E-mail", d.clienteEmail, 'type="email"')}${cmp("telefone", "Celular", d.clienteTelefone, 'inputmode="tel"')}
+      ${cmp("valor", "Mensalidade total (R$)", totalMensal(d).toFixed(2).replace(".", ","), 'inputmode="decimal"')}
+      ${cmp("vencimento", "1º vencimento", proximoVencimento(d.diaVencimento), 'type="date"')}
+      <label class="campo"><span>Forma de pagamento</span><select class="entrada" data-a="forma"><option value="UNDEFINED">O cliente escolhe (Pix, boleto ou cartão)</option><option value="PIX">Só Pix</option><option value="BOLETO">Só boleto</option><option value="CREDIT_CARD">Só cartão</option></select></label>
+    </div>
+    <p class="resumo">Multa de 2% e juros de 1% ao mês em caso de atraso, como no contrato.</p>
+    ${ja || info.lojas.some((l) => l.id === escolhida && l.assinatura) ? `<label class="chave-c"><input type="checkbox" data-a="substituir"><span>Substituir a assinatura que a loja já tem</span></label>` : ""}
+    <p class="erro" data-erro hidden></p>
+    <button type="button" class="btn btn-p btn-cheio" data-criar style="margin-top:12px"${info.chave ? "" : " disabled"}>${ctx.ic("salvar")}Criar assinatura no Asaas</button>`;
+  $("[data-criar]", j.el).addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget, val = (k) => { const i = $(`[data-a="${k}"]`, j.el); return i ? (i.type === "checkbox" ? i.checked : i.value.trim()) : ""; };
+    const corpo = { loja: val("loja"), nome: val("nome"), cpfCnpj: val("cpfCnpj"), email: val("email"), telefone: val("telefone"),
+      valor: val("valor"), vencimento: val("vencimento"), forma: val("forma"), descricao: desc, substituir: val("substituir") === true };
+    const erro = $("[data-erro]", j.el); erro.hidden = true;
+    if (!confirm(`${teste ? "[TESTE] " : ""}Criar a assinatura de R$ ${corpo.valor}/mês para ${corpo.nome}, com 1º vencimento em ${corpo.vencimento.split("-").reverse().join("/")}?`)) return;
+    btn.disabled = true; btn.textContent = "Criando…";
+    try {
+      const r = await chamarApi("/studio/asaas/assinatura", corpo);
+      atual.asaas = { ...(atual.asaas || {}), [r.ambiente]: { assinatura: r.assinatura, cliente: r.cliente, valor: r.valor, vencimento: r.vencimento, loja: corpo.loja, em: new Date().toISOString() } };
+      if (atual.id) await ctx.fb.fs.updateDoc(ctx.fb.fs.doc(ctx.fb.db, "contratos", atual.id), { asaas: atual.asaas });
+      j.fechar(); ctx.toast(`Assinatura criada no Asaas${teste ? " (teste)" : ""}`);
+    } catch (e) {
+      erro.textContent = (ERROS_ASAAS[e.codigo] || (e.codigo === "asaas" ? "O Asaas recusou: " : "Não deu para criar. ")) + (e.detalhe && e.codigo !== "ja-tem-assinatura" ? " " + e.detalhe : "");
+      erro.hidden = false; btn.disabled = false; btn.innerHTML = `${ctx.ic("salvar")}Criar assinatura no Asaas`;
+    }
+  });
+}
+
 // janela simples (mesmo visual da área)
 function janela(titulo, corpo) {
   const el = document.createElement("div");
+  el.style.cssText = "position:relative;z-index:60"; // fica na frente do editor de contrato (z-index 40)
   el.innerHTML = `<div class="fundo" data-f></div><aside class="folha" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
     <div class="folha-topo"><div><b>${esc(titulo)}</b></div><button type="button" class="btn btn-ic" data-f aria-label="Fechar">${ctx.ic("x")}</button></div>
     <div class="folha-corpo">${corpo}</div></aside>`;

@@ -105,6 +105,11 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 29/11/2026, Claude do Paulo (negócios: cobrança no Asaas pelo contrato)
+- Contratos ganhou o botão **"Cobrança no Asaas"**. Ele abre uma janela preenchida com os dados do contrato (nome, CPF/CNPJ, e-mail, celular, mensalidade total e 1º vencimento) e chama o servidor das lojas (`api.sitesm.com.br/studio/asaas/*`, repositório privado `sitesm-lojas`), que cria o cliente e a assinatura no Asaas e liga à loja.
+- O servidor confere o token do login Google (Firebase). A chave do Asaas fica só no servidor. O contrato guarda `asaas: { sandbox|producao: { assinatura, cliente, valor, vencimento, loja } }`.
+- `janela()` agora fica na frente do editor de contrato (z-index). `sw.js`: `sm-clientes-5`.
+
 ### 28/11/2026 (noite), Claude do Paulo (negócios: planos prontos e divulgação no rodapé)
 - `/negocios/` ganhou a seção **"Pronto para o seu ramo"** (`#prontos`, item "Planos" no menu). São dois cartões: **Catálogo digital** e **Site de serviços**, a partir de R$ 49,90/mês, sem taxa de criação, com a nota de permanência mínima de 6 meses. Ainda não há link para os modelos, a pedido do Paulo. O botão "Quero o meu" leva ao pedido com o objetivo já marcado.
 - Rodapé de todo catálogo e site de serviços (`negocios/modelo/*/base/vitrine.js`): "Studio Magalhães" virou link para `/negocios/`, com `utm_source=catalogo|servicos`.
