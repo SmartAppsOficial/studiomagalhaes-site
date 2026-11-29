@@ -26,6 +26,11 @@
     // NUNCA monta o pincel nem Valores em link de amostra (mesmo se o link vier truncado ou no aparelho do Studio)
     return;
   }
+  /* Exemplo público da página de anúncio (?exemplo): nunca monta o pincel */
+  if (window.SM_EXEMPLO) {
+    document.body.classList.add('modo-amostra');
+    return;
+  }
   /* Trava extra de segurança no site publicado: sem login do Studio, NUNCA mostra o pincel */
   if (/(^|\.)studiomagalhaes\.com\.br$/.test(location.hostname)) {
     let liberado = false;

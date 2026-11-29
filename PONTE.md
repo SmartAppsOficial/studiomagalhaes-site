@@ -105,6 +105,13 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 29/11/2026 (tarde), Claude do Paulo (negócios: uma página por produto)
+- `negocios/` virou a vitrine dos produtos: 4 cartões (Catálogo digital, Site de serviços, Site premium, SM OSDigital), cada um com a sua página. Links antigos (`#proposta`, `#como`, `#exemplos`, `#servicos`) vão sozinhos para `negocios/premium/`.
+- Novas: `negocios/catalogo/` e `negocios/servicos/` (para anúncio: exemplo no celular, o que vem, preço, pedido rápido em 4 campos; `produto.css` e `produto.js`) e `negocios/premium/` (o "como funciona", as 5 amostras, os preços "a partir de" e o formulário de proposta de antes).
+- Exemplos públicos: `modelo/catalogo/{lanchonete,roupas}/?exemplo` e `modelo/servicos/{salao,oficina}/?exemplo` abrem sem login, com faixa "Exemplo", sem pincel e sem mandar pedido ao WhatsApp (só mostram a mensagem). Fonte: `site-modelo` (`acesso.js`, `base/{dados,estudio,vitrine}.js`).
+- Painel: proposta marcada como "Fechada" vira um cliente em `negocios/clientes/` (uma vez só, com `propostaId`).
+- Pixel do Meta: espaço pronto em `produto.js` (`metaPixel`), vazio por enquanto.
+
 ### 29/11/2026, Claude do Paulo (negócios: cobrança no Asaas pelo contrato)
 - Contratos ganhou o botão **"Cobrança no Asaas"**. Ele abre uma janela preenchida com os dados do contrato (nome, CPF/CNPJ, e-mail, celular, mensalidade total e 1º vencimento) e chama o servidor das lojas (`api.sitesm.com.br/studio/asaas/*`, repositório privado `sitesm-lojas`), que cria o cliente e a assinatura no Asaas e liga à loja.
 - O servidor confere o token do login Google (Firebase). A chave do Asaas fica só no servidor. O contrato guarda `asaas: { sandbox|producao: { assinatura, cliente, valor, vencimento, loja } }`.

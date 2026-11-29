@@ -21,6 +21,8 @@
   };
 
   const doc = document.documentElement;
+  // Pasta de negocios/ (a página do Site premium fica em negocios/premium/ e usa as mesmas amostras).
+  const BASE = (document.currentScript && document.currentScript.src) ? new URL(".", document.currentScript.src).href : "";
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -38,7 +40,7 @@
   }
 
   // ---------- Origem da visita (para saber o que veio do anúncio) ----------
-  const ORIGEM_CHAVES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"];
+  const ORIGEM_CHAVES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
   const origem = (function () {
     const p = new URLSearchParams(location.search);
     const daUrl = {};
@@ -97,7 +99,7 @@
   }
   function quadro(caixa, amostra, w, h) {
     const f = document.createElement("iframe");
-    f.src = "amostras/" + amostra + ".html"; f.width = w; f.height = h; f.tabIndex = -1; f.style.opacity = 0;
+    f.src = BASE + "amostras/" + amostra + ".html"; f.width = w; f.height = h; f.tabIndex = -1; f.style.opacity = 0;
     f.onload = () => { f.style.opacity = 1; $$("iframe", caixa).filter((x) => x !== f).forEach((x) => setTimeout(() => x.remove(), 500)); };
     caixa.appendChild(f);
     escalaVitrine();
@@ -171,7 +173,7 @@
     const carregarFinal = () => {
       if (finalPronto) return; finalPronto = true;
       const f = document.createElement("iframe");
-      f.src = "amostras/brasa-e-sal.html"; f.width = 1280; f.height = 840; f.tabIndex = -1;
+      f.src = BASE + "amostras/brasa-e-sal.html"; f.width = 1280; f.height = 840; f.tabIndex = -1;
       finalBox.append(f); escalaFinal();
     };
     const montar = (p) => {
@@ -271,7 +273,7 @@
     const carregar = () => {
       carregou = true;
       pf.title = "Exemplo de site: " + EXEMPLOS[atual].nome;
-      pf.src = "amostras/" + atual + ".html";
+      pf.src = BASE + "amostras/" + atual + ".html";
     };
     caixaCores.addEventListener("click", (e) => {
       const b = e.target.closest(".cor-b"); if (!b) return;
@@ -312,8 +314,8 @@
   // ---------- Barra fixa no celular ----------
   const barra = $("#barra-celular");
   const hero = $(".hero");
-  const secProposta = $("#proposta");
-  if (barra && "IntersectionObserver" in window) {
+  const secProposta = $("#proposta") || $("#prontos");
+  if (barra && hero && secProposta && "IntersectionObserver" in window) {
     let heroNaTela = true, propostaNaTela = false;
     const atualizar = () => barra.classList.toggle("mostrar", !heroNaTela && !propostaNaTela);
     new IntersectionObserver(([e]) => { heroNaTela = e.isIntersecting; atualizar(); }, { threshold: 0.05 }).observe(hero);

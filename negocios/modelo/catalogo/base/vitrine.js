@@ -158,6 +158,10 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     $('[data-marca]').innerHTML = `<span class="logo-sigla">${marca()}</span><span><span class="logo-nome">${esc(V.nome)}</span><span class="logo-seg">${esc(V.segmento)}</span></span>`;
     const f = $('[data-faixa]');
     if (!f) return;
+    if (window.SM_EXEMPLO) {
+      f.innerHTML = `<b>Exemplo</b> do Catálogo digital · nome, produtos e preços são de mentira · <a href="admin.html${esc(HASH_AMOSTRA)}">ver a Área da loja</a> · <a href="https://studiomagalhaes.com.br/negocios/catalogo/#pedido" target="_top">Quero o meu</a>`;
+      return;
+    }
     if (HASH_AMOSTRA) {
       f.innerHTML = `Prévia exclusiva para <b>${esc(V.nome)}</b> · Studio Magalhães · <a href="admin.html${esc(HASH_AMOSTRA)}">Testar Área da loja</a>`;
       return;
@@ -165,6 +169,25 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     f.innerHTML = (C.ajustado() || L.previaCliente)
       ? `Prévia do <b>Catálogo digital</b> para ${esc(V.nome)} · produtos e preços de exemplo · <a href="admin.html">ver a área da loja</a>`
       : `Loja de demonstração do <b>Catálogo digital</b> · nome, produtos e preços são exemplos · <a href="admin.html">ver a área da loja</a> · <a href="../">outros modelos</a>`;
+  }
+  /* Exemplo público (?exemplo): em vez de abrir o WhatsApp, mostra como a mensagem chegaria na loja */
+  function mostrarPedidoExemplo(texto) {
+    document.querySelector('.pedido-exemplo')?.remove();
+    const corpo = esc(texto).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    const d = document.createElement('div');
+    d.className = 'pedido-exemplo';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(8,14,28,.72);font:400 14px/1.45 Inter,system-ui,sans-serif';
+    d.innerHTML = `<div style="width:min(380px,100%);max-height:92dvh;overflow:auto;background:#fff;color:#14213d;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+      <p style="margin:0 0 4px;font-weight:800;font-size:1.05rem">É assim que o pedido chega no seu WhatsApp</p>
+      <p style="margin:0 0 12px;color:#5b6b85;font-size:.88rem">Isto é um exemplo: nada foi enviado. No seu catálogo, o cliente toca em enviar e a mensagem abre pronta no WhatsApp da sua loja.</p>
+      <div style="background:#e7fbe0;border-radius:12px 12px 12px 4px;padding:12px 14px;font-size:.86rem;color:#1d2b1a">${corpo}</div>
+      <a href="https://studiomagalhaes.com.br/negocios/catalogo/#pedido" target="_top" style="display:block;margin-top:14px;text-align:center;background:#15803d;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:13px">Quero o meu catálogo</a>
+      <button type="button" data-fechar-exemplo style="display:block;width:100%;margin-top:8px;background:none;border:0;color:#5b6b85;font:600 .9rem Inter,system-ui,sans-serif;padding:10px;cursor:pointer">Continuar olhando o exemplo</button></div>`;
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-fechar-exemplo]')) d.remove(); });
+    document.body.append(d);
+    try { window.parent !== window && window.parent.postMessage({ sm: 'pedido-exemplo' }, 'https://studiomagalhaes.com.br'); } catch { /* sem página de fora */ }
   }
   function renderHero() {
     const palavras = T.titulo.split(' ').map((w, i) => `<span class="palavra" style="animation-delay:${120 + i * 90}ms">${esc(w)}</span>`).join(' ');
@@ -752,7 +775,8 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       if (pedido.whats) m.push(`*WhatsApp:* ${pedido.whats}`);
       if (pedido.obs) m.push(`*Observações:* ${pedido.obs}`);
       const num = String(l.whats || '').replace(/\D/g, ''), n = num && num.length <= 11 ? '55' + num : num;
-      window.open(`https://wa.me/${n}?text=${encodeURIComponent(m.join('\n'))}`, '_blank', 'noopener');
+      if (window.SM_EXEMPLO) mostrarPedidoExemplo(m.join('\n'));
+      else window.open(`https://wa.me/${n}?text=${encodeURIComponent(m.join('\n'))}`, '_blank', 'noopener');
     }
     if (desconto > 0 && cupomCod) registrarUsoCupom(cupomCod, cliente.whats);
     salvarUltimo(itens.map(({ uid, ...it }) => it));

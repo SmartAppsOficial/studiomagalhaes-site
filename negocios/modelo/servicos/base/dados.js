@@ -203,7 +203,7 @@ window.Servicos = (() => {
   const rawAmostraBoot = new URLSearchParams(location.search).get('amostra')
     || (location.hash.startsWith('#amostra=') ? location.hash.slice(9) : '');
   const modoAmostra = !!(rawAmostraBoot || location.hash.startsWith('#amostra') || /[?&]amostra\b/.test(location.search));
-  const linkParamAmostra = rawAmostraBoot ? `?amostra=${rawAmostraBoot}` : (modoAmostra ? '?amostra=1' : '');
+  const linkParamAmostra = rawAmostraBoot ? `?amostra=${rawAmostraBoot}` : (modoAmostra ? '?amostra=1' : (window.SM_EXEMPLO ? '?exemplo' : ''));
   if (rawAmostraBoot) {
     const amBoot = decodificar(rawAmostraBoot);
     if (amBoot) aplicarAmostra(amBoot, true);
