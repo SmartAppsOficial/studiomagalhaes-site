@@ -21,6 +21,11 @@
     document.body.classList.add('modo-amostra');
     return;
   }
+  /* Exemplo público da página de anúncio (?exemplo): nunca monta o pincel */
+  if (window.SM_EXEMPLO) {
+    document.body.classList.add('modo-amostra');
+    return;
+  }
   /* Trava extra no site publicado: sem login do Studio, nunca monta o pincel */
   if (/(^|\.)studiomagalhaes\.com\.br$/.test(location.hostname)) {
     let liberado = false;

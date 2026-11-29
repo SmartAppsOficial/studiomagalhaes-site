@@ -90,6 +90,12 @@ async function carregarFirebase() {
     ),
     lerConfig: async () => { const s = await fs.getDoc(fs.doc(db, "config", "assistente")); return s.exists() ? s.data() : {}; },
     salvarConfig: (d) => fs.setDoc(fs.doc(db, "config", "assistente"), { ...d, atualizadoEm: fs.serverTimestamp() }, { merge: true }),
+    // Proposta fechada vira um cliente em "Clientes fechados" (negocios/clientes/), uma vez só.
+    acharFechamento: async (propostaId) => {
+      const s = await fs.getDocs(fs.query(fs.collection(db, "fechamentos"), fs.where("propostaId", "==", propostaId), fs.limit(1)));
+      return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() };
+    },
+    criarFechamento: (dados) => fs.addDoc(fs.collection(db, "fechamentos"), { ...dados, criadoEm: fs.serverTimestamp() }),
     registrar: (tipo, texto, propostaId) => fs.addDoc(fs.collection(db, "atividade"), {
       tipo, texto: String(texto).slice(0, 500), propostaId: propostaId || "", criadoEm: fs.serverTimestamp()
     }).catch((e) => console.error(e))
@@ -180,6 +186,8 @@ function criarDemo() {
     lerConfig: async () => ({ ...config }),
     salvarConfig: async (d) => { config = { ...config, ...d }; },
     registrar: async () => {},
+    acharFechamento: async () => null,
+    criarFechamento: async () => ({ id: "demo" }),
     aoMudarUsuario: (fn) => setTimeout(() => fn({ displayName: "Modo demonstração", email: "demo@localhost", photoURL: "" }), 300),
     entrar: async () => {},
     sair: async () => { location.href = location.pathname; },
@@ -339,6 +347,7 @@ function renderFicha() {
       <div class="status-opcoes" role="group" aria-label="Status do pedido">
         ${Object.keys(STATUS).map((s) => `<button type="button" class="status-opcao" data-status="${s}" aria-pressed="${s === st}">${STATUS[s]}</button>`).join("")}
       </div>
+      <a class="link-clientes" href="../clientes/" data-link-clientes${st === "fechada" ? "" : " hidden"}>Ver em Clientes fechados ›</a>
     </div>
 
     <div class="ficha-corpo">
@@ -459,6 +468,33 @@ function linkSite(v) {
 }
 function atualizarStatusNaFicha(p) {
   $$(".status-opcao").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === (p.status || "nova"))));
+  const l = $("[data-link-clientes]"); if (l) l.hidden = (p.status || "nova") !== "fechada";
+}
+// Marcou "Fechada": o cliente vai sozinho para "Clientes fechados" (nome, WhatsApp, plano e observações),
+// pronto para gerar o contrato e a cobrança. Se já foi antes, não duplica.
+function produtoDaProposta(p) {
+  const t = String(p.criar || "") + " " + (p.objetivos || []).join(" ");
+  if (/cat[aá]logo digital/i.test(p.criar || "")) return "Catálogo digital";
+  if (/site de servi[cç]os/i.test(p.criar || "")) return "Site de serviços";
+  if (/OSDigital/i.test(t)) return "SM OSDigital";
+  return "Site premium";
+}
+async function enviarParaClientes(p) {
+  try {
+    if (await fb.acharFechamento(p.id)) { toast("Já está em Clientes fechados"); return; }
+    const produto = produtoDaProposta(p);
+    const obs = ["Veio da proposta (painel) de " + dataCompleta(p.criadoEm) + ".", p.email ? "E-mail: " + p.email + "." : "",
+      p.cidade ? "Cidade: " + p.cidade + "." : "", "Pedido: " + (p.sobre || ""), p.notas ? "Notas do painel: " + p.notas : ""].filter(Boolean).join("\n");
+    await fb.criarFechamento({
+      loja: String(p.empresa || p.nome || "Sem nome").slice(0, 80), responsavel: p.nome || "", contato: p.whatsapp || "", email: p.email || "",
+      ramo: p.ramo || "", produto, plano: produto, status: "fechado", propostaId: p.id, obs: obs.slice(0, 5000)
+    });
+    toast("Fechada e enviada para Clientes fechados");
+    fb.registrar("fechamento", (p.empresa || p.nome) + " foi para Clientes fechados", p.id);
+  } catch (err) {
+    console.error(err);
+    toast("Status salvo, mas não deu para criar o cliente em Clientes fechados.");
+  }
 }
 
 // ---------- Eventos ----------
@@ -513,6 +549,7 @@ $("#ficha").addEventListener("click", async (e) => {
       await fb.atualizar(p.id, { status: novo });
       toast("Status: " + STATUS[novo]);
       fb.registrar("status", p.empresa + ": " + STATUS[novo], p.id);
+      if (novo === "fechada") enviarParaClientes(p);
     }
     catch (err) { toast("Não deu para salvar o status. Tente de novo."); console.error(err); }
     return;

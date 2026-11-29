@@ -229,6 +229,16 @@
     return;
   }
 
+  /* ---------- Exemplo público (?exemplo), usado na página de anúncio /negocios/catalogo/ ----------
+     Só os ramos da lista abrem sem login. Nada é enviado: o pedido mostra uma prévia da mensagem
+     (vitrine.js) e o pincel do Studio nunca aparece (estudio.js). */
+  const EXEMPLOS_PUBLICOS = ['catalogo/lanchonete', 'catalogo/roupas', 'servicos/salao', 'servicos/oficina'];
+  const mExemplo = /\/(catalogo|servicos)\/([a-z]+)\/(index\.html|admin\.html)?$/i.exec(location.pathname);
+  if (/[?&]exemplo\b/.test(location.search) && mExemplo && EXEMPLOS_PUBLICOS.includes((mExemplo[1] + '/' + mExemplo[2]).toLowerCase())) {
+    window.SM_EXEMPLO = true;
+    return;
+  }
+
   /* ---------- Porta de entrada do Studio (apenas no site publicado, fora de amostra) ---------- */
   if (!/(^|\.)studiomagalhaes\.com\.br$/.test(location.hostname) && !/[?&]porta\b/.test(location.search)) return;
   const CH = 'sm-acesso', VALIDADE = 60 * 24 * 60 * 60 * 1000, VERSAO = '10.12.2';

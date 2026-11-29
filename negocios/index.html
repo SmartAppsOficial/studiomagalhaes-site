@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sites e apps para pequenos negócios · Studio Magalhães</title>
-  <meta name="description" content="Sites, páginas, catálogos, agendamento online e aplicativos para pequenos e médios negócios, com preço acessível. Conte sobre o seu negócio e receba uma proposta sem compromisso.">
+  <meta name="description" content="Catálogo digital, site de serviços, site premium sob medida e app para pequenos negócios. Planos prontos a partir de R$ 49,90/mês, sem taxa de criação.">
   <link rel="canonical" href="https://studiomagalhaes.com.br/negocios/">
   <meta name="theme-color" content="#f5f7fb">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Sites e apps para pequenos negócios · Studio Magalhães">
-  <meta property="og:description" content="Conte sobre o seu negócio e receba uma proposta sem compromisso.">
+  <meta property="og:description" content="Catálogo digital, site de serviços, site premium e app. Escolha o que combina com o seu negócio.">
   <meta property="og:url" content="https://studiomagalhaes.com.br/negocios/">
   <meta property="og:image" content="https://studiomagalhaes.com.br/negocios/img/logo-negocios-512.png">
   <link rel="icon" type="image/png" href="img/logo-negocios-32.png">
@@ -19,7 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="negocios.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js");
+    if (/^#(proposta|como|exemplos|servicos)$/.test(location.hash)) location.replace("premium/" + location.search + location.hash);</script>
 </head>
 <body>
   <a class="pular" href="#proposta">Pular para o formulário de proposta</a>
@@ -27,8 +28,8 @@
   <!-- ============ Topo ============ -->
   <header class="topo" id="topo"><div class="c">
     <a class="marca" href="#inicio" aria-label="Studio Magalhães para negócios, início da página"><i aria-hidden="true"></i>Studio Magalhães <span>· negócios</span></a>
-    <nav aria-label="Seções"><a href="#servicos">O que fazemos</a><a href="#prontos">Planos</a><a href="#como">Como funciona</a><a href="#exemplos">Exemplos</a><a href="#duvidas">Dúvidas</a></nav>
-    <a class="btn btn-p btn-escuro" href="#proposta">Pedir proposta</a>
+    <nav aria-label="Produtos"><a href="catalogo/">Catálogo digital</a><a href="servicos/">Site de serviços</a><a href="premium/">Site premium</a><a href="https://os.sitesm.com.br/?utm_source=studiomagalhaes&amp;utm_medium=negocios&amp;utm_campaign=topo" target="_blank" rel="noopener">SM OSDigital</a><a href="#duvidas">Dúvidas</a></nav>
+    <a class="btn btn-p btn-escuro" href="#prontos">Escolher o meu</a>
   </div></header>
 
   <main id="inicio">
@@ -37,8 +38,8 @@
     <section class="hero"><div class="c">
       <div>
         <h1 class="h1 palavras">Seu negócio.<br><span class="grad">Na internet.</span></h1>
-        <p class="sub sobe">Sites e apps sob medida para pequenas e médias empresas, com preço que cabe no seu bolso.</p>
-        <div class="acoes sobe"><a class="btn btn-ciano brilho" href="#proposta">Pedir proposta grátis</a><a class="link" href="#exemplos">Ver exemplos</a></div>
+        <p class="sub sobe">Catálogo, site de serviços, site sob medida ou app. Escolha o que combina com o seu negócio.</p>
+        <div class="acoes sobe"><a class="btn btn-ciano brilho" href="#prontos">Escolher o meu</a><a class="link" href="catalogo/#exemplo">Ver um exemplo</a></div>
       </div>
       <div class="cena" id="cena" aria-hidden="true">
         <div class="grupo">
@@ -62,296 +63,54 @@
       </div>
     </div></section>
 
-    <!-- ============ 3. O que fazemos ============ -->
-    <section class="sec centro" id="servicos"><div class="c">
-      <h2 class="h2 palavras">O que a gente faz.</h2>
-      <div class="blocos sobe">
-        <div class="bloco"><span class="num" aria-hidden="true">01</span><h3>Site institucional</h3><p>Quem você é, o que faz e como chegar até você.</p><a class="link" href="#proposta">Pedir proposta</a></div>
-        <div class="bloco escuro"><span class="num" aria-hidden="true">02</span><h3>Aplicativo</h3><p>Seu negócio no bolso do cliente.</p><a class="link" href="#proposta">Pedir proposta</a></div>
-        <div class="bloco"><span class="num" aria-hidden="true">03</span><h3>Agendamento online</h3><p>O cliente marca o horário sozinho.</p><a class="link" href="#proposta">Pedir proposta</a></div>
-        <div class="bloco"><span class="num" aria-hidden="true">04</span><h3>Loja e cardápio</h3><p>Produtos e pratos com botão de pedido no WhatsApp.</p><a class="link" href="#proposta">Pedir proposta</a></div>
-      </div>
-    </div></section>
-
-    <!-- ============ 3b. Prontos para usar: Catálogo digital e Site de Serviços ============ -->
-    <section class="sec centro prontos" id="prontos"><div class="c">
-      <h2 class="h2 palavras">Pronto para o seu ramo.<br><span class="grad">Com a sua cara.</span></h2>
-      <p class="sub">Modelos feitos para cada tipo de negócio, entregues com o seu nome, logo e cores.</p>
+    <!-- ============ 3. Produtos: cada um tem a sua página ============ -->
+    <section class="sec centro prontos quatro" id="prontos"><div class="c">
+      <h2 class="h2 palavras">Escolha o seu.</h2>
+      <p class="sub">Planos prontos para o seu ramo ou um projeto feito sob medida. Todos entregues com o seu nome, logo e cores.</p>
       <div class="blocos sobe">
         <div class="bloco">
           <h3>Catálogo digital</h3>
           <p>Para loja, lanchonete, confeitaria e comércio. Seus produtos com foto e preço, e o pedido chega no seu WhatsApp.</p>
           <div class="preco"><small>A partir de</small><b>R$ 49,90<em>/mês</em></b><span>Sem taxa de criação</span></div>
-          <a class="link" href="#proposta" data-objetivo="Mostrar catálogo ou cardápio">Quero o meu</a>
+          <a class="link" href="catalogo/">Ver o Catálogo digital</a>
         </div>
         <div class="bloco escuro">
           <h3>Site de serviços</h3>
-          <p>Para salão, barbearia, clínica, oficina e outros serviços. Seus serviços com preço, e o cliente pede horário ou orçamento pelo WhatsApp.</p>
+          <p>Para salão, barbearia, clínica, oficina e outros serviços. O cliente escolhe o serviço e pede horário ou orçamento pelo WhatsApp.</p>
           <div class="preco"><small>A partir de</small><b>R$ 49,90<em>/mês</em></b><span>Sem taxa de criação</span></div>
-          <a class="link" href="#proposta" data-objetivo="Agendamento online">Quero o meu</a>
+          <a class="link" href="servicos/">Ver o Site de serviços</a>
+        </div>
+        <div class="bloco escuro">
+          <h3>Site premium</h3>
+          <p>Feito sob medida: site institucional, loja virtual, agendamento ou app, com os recursos que o seu negócio precisar.</p>
+          <div class="preco"><small>Criação a partir de</small><b>R$ 490</b><span>Mensalidade a partir de R$ 79,90</span></div>
+          <a class="link" href="premium/">Conhecer o Site premium</a>
         </div>
         <div class="bloco">
           <h3>SM OSDigital <small class="selo-app">com app</small></h3>
-          <p>Ordem de serviço no celular para empresas de portões automáticos, CFTV, PABX, alarmes e manutenção. O escritório lança o chamado e o técnico preenche a OS no local, com fotos e assinatura do cliente, até sem internet.</p>
+          <p>Ordem de serviço no celular para empresas de portões automáticos, CFTV, PABX, alarmes e manutenção. O técnico preenche a OS no local, com fotos e assinatura, até sem internet.</p>
           <div class="preco"><small>A partir de</small><b>R$ 179,90<em>/mês</em></b><span>Até 3 técnicos inclusos</span></div>
-          <div class="acoes-bloco"><a class="link" href="#proposta" data-objetivo="Ordem de serviço digital (SM OSDigital)">Quero para minha empresa</a><a class="link link-sec" href="https://os.sitesm.com.br/?utm_source=studiomagalhaes&amp;utm_medium=negocios&amp;utm_campaign=prontos" target="_blank" rel="noopener">Conhecer o app</a></div>
+          <a class="link" href="https://os.sitesm.com.br/?utm_source=studiomagalhaes&amp;utm_medium=negocios&amp;utm_campaign=prontos" target="_blank" rel="noopener">Conhecer o app</a>
         </div>
       </div>
-      <p class="nota">Catálogo digital e Site de serviços: permanência mínima de 6 meses. SM OSDigital: técnico a mais por R$ 29,90/mês; e-mail automático para os clientes a partir de R$ 19,90/mês; implantação à parte.</p>
+      <p class="nota">Catálogo digital e Site de serviços: permanência mínima de 6 meses. Site premium: o valor final depende do projeto e vem na proposta. SM OSDigital: técnico a mais por R$ 29,90/mês; e-mail automático para os clientes a partir de R$ 19,90/mês; implantação à parte.</p>
     </div></section>
 
-    <!-- ============ 4. Como funciona: o site se monta sozinho ============ -->
-    <section class="montagem" id="como">
-      <div class="fixo">
-        <div>
-          <h2 class="h2">Do rascunho<br><span class="grad">ao ar.</span></h2>
-          <ol class="etapas" id="etapas">
-            <li class="on"><b>1</b><h3>Você conta</h3><p>Preenche o pedido em poucos minutos.</p></li>
-            <li><b>2</b><h3>A gente propõe</h3><p>Escopo, prazo e valor. Sem compromisso.</p></li>
-            <li><b>3</b><h3>Criamos juntos</h3><p>Você aprova o visual antes de tudo.</p></li>
-            <li><b>4</b><h3>No ar</h3><p>Conferido no celular e no computador.</p></li>
-          </ol>
-          <div class="barra-prog" aria-hidden="true"><i></i></div>
-          <button class="rever" id="rever" type="button">Ver de novo ↻</button>
-        </div>
-        <div class="palco3d" aria-hidden="true">
-          <div class="site3d" id="site3d">
-            <div class="camada cam-fundo"></div>
-            <div class="camada cam-topo"><span class="peca" style="width:12%"></span><span class="peca" style="width:9%;margin-left:auto"></span><span class="peca" style="width:9%"></span><span class="peca" style="width:9%"></span><span class="etiqueta3d">Menu</span></div>
-            <div class="camada cam-hero"><div class="txt"><span class="peca" style="height:16%;width:90%"></span><span class="peca" style="height:8%;width:100%"></span><span class="peca" style="height:8%;width:70%"></span><span class="peca btn3d" style="height:14%;width:44%;border-radius:20px"></span></div><div class="img"></div><span class="etiqueta3d">Destaque</span></div>
-            <div class="camada cam-cards"><i></i><i></i><i></i><span class="etiqueta3d" style="top:20%">Produtos</span></div>
-            <div class="final-site" id="final-site"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 5. Exemplos (marcas fictícias) ============ -->
-    <section class="sec centro exemplos" id="exemplos"><div class="c">
-      <h2 class="h2 palavras">Veja do que somos capazes.</h2>
-      <p class="sub">Para qualquer ramo. Escolha um recurso e mexa à vontade.</p>
-      <div class="abas" id="abas" role="tablist" aria-label="Exemplos de sites">
-        <button type="button" class="aba on" role="tab" aria-selected="true" data-a="brasa-e-sal" data-d="brasaesal.com.br"><b>Reservas</b><small>Brasa &amp; Sal</small></button>
-        <button type="button" class="aba" role="tab" aria-selected="false" data-a="clinica-alvorada" data-d="clinicaalvorada.com.br"><b>Agenda online</b><small>Clínica Alvorada</small></button>
-        <button type="button" class="aba" role="tab" aria-selected="false" data-a="patas-e-cia" data-d="patasecia.com.br"><b>Loja virtual</b><small>Patas &amp; Cia</small></button>
-        <button type="button" class="aba" role="tab" aria-selected="false" data-a="pulso-academia" data-d="pulsoacademia.com.br"><b>Planos e horários</b><small>Pulso Academia</small></button>
-        <button type="button" class="aba" role="tab" aria-selected="false" data-a="traco-norte" data-d="traconorte.arq.br"><b>Portfólio</b><small>Traço Norte</small></button>
-      </div>
-      <div class="controles">
-        <div class="modos" id="modos" role="group" aria-label="Ver como"><button type="button" class="modo on" data-m="pc" aria-pressed="true">Computador</button><button type="button" class="modo" data-m="cel" aria-pressed="false">Celular</button></div>
-        <div class="cores" id="cores"><span>Cor da marca</span></div>
-      </div>
-      <div class="recursos" id="recursos"></div>
-      <div class="palco" id="palco" data-modo="pc">
-        <div class="palco-moldura" id="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span id="p-end">brasaesal.com.br</span></div>
-          <div class="palco-janela" id="p-jan"><iframe id="p-frame" title="Exemplo de site: Brasa &amp; Sal"></iframe></div>
-        </div>
-      </div>
-      <p class="nota">Marcas fictícias, criadas pelo Studio Magalhães para mostrar o que dá para fazer. Pode clicar e rolar.</p>
-    </div></section>
-
-    <!-- ============ 6. Proposta (formulário) ============ -->
-    <section class="sec centro form-sec" id="proposta"><div class="c">
-      <h2 class="h2 palavras">Monte o seu pedido.</h2>
-      <p class="sub">Gratuito e sem compromisso. Respondemos pelo contato que você preferir.</p>
-
-      <form class="form sobe" id="form-proposta" novalidate>
-        <ol class="progresso" aria-label="Etapas do formulário">
-          <li class="ativo" data-etapa-ind="1"><span>1</span><em>Objetivo</em></li>
-          <li data-etapa-ind="2"><span>2</span><em>Seu negócio</em></li>
-          <li data-etapa-ind="3"><span>3</span><em>Contato</em></li>
-        </ol>
-        <div class="progresso-barra" aria-hidden="true"><i></i></div>
-
-        <!-- Etapa 1 -->
-        <fieldset class="etapa ativa" data-etapa="1">
-          <legend class="etapa-titulo">O que você quer criar?</legend>
-          <div class="chips" role="radiogroup" aria-label="O que você quer criar">
-            <label class="chip"><input type="radio" name="criar" value="Site" checked><span>Site</span></label>
-            <label class="chip"><input type="radio" name="criar" value="Aplicativo"><span>Aplicativo</span></label>
-            <label class="chip"><input type="radio" name="criar" value="Site e aplicativo"><span>Os dois</span></label>
-            <label class="chip"><input type="radio" name="criar" value="Ainda não sei"><span>Ainda não sei</span></label>
-          </div>
-
-          <div class="grupo-obj">
-            <p class="etapa-titulo" id="obj-titulo">Quais são os objetivos? <small>Pode marcar mais de um</small></p>
-            <div class="objetivos" role="group" aria-labelledby="obj-titulo">
-              <label class="obj"><input type="checkbox" name="objetivos" value="Apresentar a empresa"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span><span class="obj-txt"><b>Apresentar a empresa</b><small>Quem somos, serviços, endereço</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Receber contatos"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg></span><span class="obj-txt"><b>Receber contatos</b><small>Pelo WhatsApp, telefone ou e-mail</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Vender pela internet"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 001 .8h8.9a1 1 0 001-.8L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="obj-txt"><b>Vender pela internet</b><small>Loja virtual com pagamento</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Mostrar catálogo ou cardápio"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span class="obj-txt"><b>Catálogo ou cardápio</b><small>Produtos, pratos, preços</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Agendamento online"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="obj-txt"><b>Agendamento online</b><small>Cliente marca o horário sozinho</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Aparecer no Google"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span class="obj-txt"><b>Aparecer no Google</b><small>Ser encontrado nas buscas</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Página para anúncios"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><span class="obj-txt"><b>Página para anúncios</b><small>Para campanhas no Google ou Instagram</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Área do cliente ou sistema interno"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="obj-txt"><b>Sistema ou área do cliente</b><small>Cadastros, painel, login</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj"><input type="checkbox" name="objetivos" value="Ordem de serviço digital (SM OSDigital)"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.8 14.2l2.3 2.3 4.2-4.6"/></svg></span><span class="obj-txt"><b>Ordem de serviço com app</b><small>Chamados, técnicos e OS no celular</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-              <label class="obj obj-outros"><input type="checkbox" name="objetivos" value="Outros" id="obj-outros"><span class="obj-cartao"><span class="obj-icone"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="obj-txt"><b>Outros</b><small>Nenhuma das opções? Conte aqui</small></span><span class="obj-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></span></label>
-            </div>
-            <div class="campo campo-outros" id="campo-outros" hidden>
-              <label for="outros-txt">Qual é o outro objetivo?</label>
-              <input type="text" id="outros-txt" name="outros" maxlength="200" placeholder="Ex.: mostrar o portfólio de obras, vender ingressos…">
-              <span class="erro" aria-live="polite"></span>
-            </div>
-            <span class="erro erro-obj" id="erro-obj" aria-live="polite"></span>
-          </div>
-
-          <div class="etapa-acoes">
-            <span></span>
-            <button type="button" class="btn btn-escuro btn-g" data-avancar>Continuar
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          </div>
-        </fieldset>
-
-        <!-- Etapa 2 -->
-        <fieldset class="etapa" data-etapa="2" hidden>
-          <legend class="etapa-titulo">Sobre o seu negócio</legend>
-          <div class="campos-2">
-            <div class="campo">
-              <label for="empresa">Nome do negócio <abbr title="obrigatório">*</abbr></label>
-              <input type="text" id="empresa" name="empresa" required maxlength="100" autocomplete="organization" placeholder="Ex.: Padaria Trigo Bom">
-              <span class="erro" aria-live="polite"></span>
-            </div>
-            <div class="campo">
-              <label for="ramo">Ramo de atividade <abbr title="obrigatório">*</abbr></label>
-              <input type="text" id="ramo" name="ramo" required maxlength="80" list="ramos" placeholder="Ex.: alimentação, saúde, beleza">
-              <datalist id="ramos">
-                <option value="Alimentação (restaurante, padaria, lanchonete)"><option value="Saúde (clínica, consultório)"><option value="Beleza (salão, barbearia, estética)"><option value="Comércio (loja)"><option value="Serviços"><option value="Educação (escola, curso)"><option value="Fitness (academia, estúdio)"><option value="Automotivo (oficina)"><option value="Pet"><option value="Imobiliária"><option value="Advocacia ou contabilidade">
-              </datalist>
-              <span class="erro" aria-live="polite"></span>
-            </div>
-          </div>
-          <div class="campo">
-            <label for="sobre">Conte um pouco sobre o seu negócio e o que você precisa <abbr title="obrigatório">*</abbr></label>
-            <textarea id="sobre" name="sobre" required minlength="15" maxlength="1500" rows="5" placeholder="Ex.: Somos uma padaria de bairro há 8 anos. Queremos mostrar o cardápio, receber encomendas de bolos pelo WhatsApp e aparecer quando alguém procura padaria na região."></textarea>
-            <span class="contador" aria-hidden="true"><b id="contador">0</b>/1500</span>
-            <span class="erro" aria-live="polite"></span>
-          </div>
-          <div class="campos-2">
-            <div class="campo">
-              <span class="rotulo" id="tem-site-rotulo">Já tem site?</span>
-              <div class="chips chips-p" role="radiogroup" aria-labelledby="tem-site-rotulo">
-                <label class="chip"><input type="radio" name="temSite" value="Não" checked><span>Não</span></label>
-                <label class="chip"><input type="radio" name="temSite" value="Sim"><span>Sim, quero melhorar</span></label>
-              </div>
-            </div>
-            <div class="campo">
-              <label for="cidade">Cidade <span class="opcional">(opcional)</span></label>
-              <input type="text" id="cidade" name="cidade" maxlength="80" autocomplete="address-level2" placeholder="Ex.: Belo Horizonte, MG">
-            </div>
-          </div>
-          <div class="campo" id="campo-site" hidden>
-            <label for="site-atual">Endereço do site atual</label>
-            <input type="text" id="site-atual" name="siteAtual" maxlength="200" inputmode="url" placeholder="Ex.: www.seunegocio.com.br ou @seuinstagram">
-          </div>
-
-          <div class="etapa-acoes">
-            <button type="button" class="btn btn-texto" data-voltar>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
-            <button type="button" class="btn btn-escuro btn-g" data-avancar>Continuar
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          </div>
-        </fieldset>
-
-        <!-- Etapa 3 -->
-        <fieldset class="etapa" data-etapa="3" hidden>
-          <legend class="etapa-titulo">Para onde mandamos a proposta?</legend>
-          <div class="campos-2">
-            <div class="campo">
-              <label for="nome">Seu nome <abbr title="obrigatório">*</abbr></label>
-              <input type="text" id="nome" name="nome" required maxlength="80" autocomplete="name" placeholder="Como podemos te chamar?">
-              <span class="erro" aria-live="polite"></span>
-            </div>
-            <div class="campo">
-              <label for="whatsapp">WhatsApp <abbr title="obrigatório">*</abbr></label>
-              <input type="tel" id="whatsapp" name="whatsapp" required autocomplete="tel-national" inputmode="tel" maxlength="16" placeholder="(21) 99999-9999">
-              <span class="erro" aria-live="polite"></span>
-            </div>
-          </div>
-          <div class="campo">
-            <label for="email">E-mail <span class="opcional">(opcional)</span></label>
-            <input type="email" id="email" name="email" maxlength="120" autocomplete="email" placeholder="voce@seunegocio.com.br">
-            <span class="erro" aria-live="polite"></span>
-          </div>
-          <div class="campos-2">
-            <div class="campo">
-              <span class="rotulo" id="contato-rotulo">Prefere receber por</span>
-              <div class="chips chips-p" role="radiogroup" aria-labelledby="contato-rotulo">
-                <label class="chip"><input type="radio" name="preferencia" value="WhatsApp" checked><span>WhatsApp</span></label>
-                <label class="chip"><input type="radio" name="preferencia" value="E-mail"><span>E-mail</span></label>
-              </div>
-            </div>
-            <div class="campo">
-              <span class="rotulo" id="prazo-rotulo">Para quando?</span>
-              <div class="chips chips-p" role="radiogroup" aria-labelledby="prazo-rotulo">
-                <label class="chip"><input type="radio" name="prazo" value="Sem pressa" checked><span>Sem pressa</span></label>
-                <label class="chip"><input type="radio" name="prazo" value="Próximas semanas"><span>Próximas semanas</span></label>
-                <label class="chip"><input type="radio" name="prazo" value="Urgente"><span>Urgente</span></label>
-              </div>
-            </div>
-          </div>
-
-          <label class="aceite">
-            <input type="checkbox" name="aceite" id="aceite" required>
-            <span class="aceite-caixa"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
-            <span>Concordo que o Studio Magalhães use estes dados só para responder ao meu pedido de proposta.
-              <button type="button" class="link-dados" aria-expanded="false" aria-controls="dados-info">Como usamos seus dados</button></span>
-          </label>
-          <div class="dados-info" id="dados-info" hidden>
-            Usamos o que você enviar apenas para entender o seu negócio e responder com a proposta.
-            Não vendemos nem repassamos seus dados, e não enviamos propaganda. Se você chegou por um anúncio, o Google Ads registra apenas que um pedido foi enviado, sem os seus dados. Para pedir que a gente apague
-            o seu contato, escreva para <a href="mailto:negocios@studiomagalhaes.com.br">negocios@studiomagalhaes.com.br</a>.
-          </div>
-          <span class="erro erro-aceite" aria-live="polite"></span>
-
-          <!-- Armadilha para robôs (fica escondida) -->
-          <div class="pote" aria-hidden="true"><label>Não preencha <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
-
-          <div class="etapa-acoes">
-            <button type="button" class="btn btn-texto" data-voltar>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
-            <button type="submit" class="btn btn-ciano btn-g btn-enviar">
-              <span class="enviar-txt">Solicitar proposta</span>
-              <span class="enviar-carregando" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
-          </div>
-          <p class="falha" id="falha" hidden></p>
-        </fieldset>
-
-        <!-- Sucesso -->
-        <div class="sucesso" id="sucesso" hidden tabindex="-1">
-          <div class="sucesso-selo" aria-hidden="true">
-            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L38 19"/></svg>
-          </div>
-          <h3>Pedido recebido, <span id="sucesso-nome">obrigado</span>!</h3>
-          <p>Já estamos com as informações do seu negócio. Vamos estudar o seu caso e responder pelo
-            <b id="sucesso-canal">WhatsApp</b> com a proposta.</p>
-          <ul class="sucesso-proximos">
-            <li><b>Agora</b> a gente lê o que você contou.</li>
-            <li><b>Em seguida</b> preparamos a proposta com escopo, prazo e valor.</li>
-            <li><b>Depois</b> você decide com calma, sem compromisso.</li>
-          </ul>
-          <a class="btn btn-linha" href="../index.html">Conhecer o Studio Magalhães</a>
-        </div>
-      </form>
-      <p class="nota">Prefere e-mail? <a href="mailto:negocios@studiomagalhaes.com.br?subject=Proposta%20de%20site%20ou%20app">negocios@studiomagalhaes.com.br</a></p>
-    </div></section>
-
-    <!-- ============ 7. Dúvidas ============ -->
+    <!-- ============ Dúvidas ============ -->
     <section class="sec centro" id="duvidas"><div class="c">
       <h2 class="h2 palavras">Dúvidas.</h2>
       <div class="faq sobe">
-        <details open><summary>A proposta tem custo?</summary><p>Não. É gratuita e sem compromisso: você decide depois de ver o que vai ser feito e quanto custa.</p></details>
-        <details><summary>Quanto custa um site ou um app?</summary><p>Depende do que o seu negócio precisa. A proposta já chega com o valor e o prazo, pensados para caber no orçamento de um pequeno negócio.</p></details>
-        <details><summary>Preciso ter domínio ou hospedagem?</summary><p>Não. A gente orienta e registra tudo no nome do seu negócio.</p></details>
-        <details><summary>Vou poder pedir ajustes?</summary><p>Sim. Você aprova o visual antes de ir para o ar, e a manutenção depois fica combinada na proposta.</p></details>
+        <details open><summary>Qual escolher?</summary><p>Vende produtos, como comida, roupas ou presentes? <a href="catalogo/">Catálogo digital</a>. Atende com horário marcado ou orçamento, como salão, clínica ou oficina? <a href="servicos/">Site de serviços</a>. Precisa de algo diferente, como loja com pagamento online, sistema ou app? <a href="premium/">Site premium</a>.</p></details>
+        <details><summary>O Catálogo digital e o Site de serviços têm taxa de criação?</summary><p>Não. Você paga só a mensalidade, a partir de R$ 49,90, com permanência mínima de 6 meses.</p></details>
+        <details><summary>Preciso ter domínio ou hospedagem?</summary><p>Não. Nos planos prontos, o endereço já vem incluído (seunegocio.sitesm.com.br). Domínio próprio é opcional.</p></details>
+        <details><summary>E se der algum erro no site?</summary><p>Correção de erros e emergências é sempre grátis, em todos os planos, e não conta como atualização.</p></details>
       </div>
     </div></section>
 
     <!-- ============ Chamada final ============ -->
     <section class="sec final"><div class="c">
-      <h2 class="h1 palavras" style="font-size:clamp(36px,5vw,60px)">Vamos começar?</h2>
-      <div class="acoes sobe"><a class="btn btn-ciano brilho" href="#proposta">Pedir proposta grátis</a></div>
+      <h2 class="h1 palavras" style="font-size:clamp(36px,5vw,60px)">Ainda em dúvida?</h2>
+      <div class="acoes sobe"><a class="btn btn-ciano brilho" href="premium/#proposta">Conte o que você precisa</a></div>
     </div></section>
   </main>
 
@@ -362,8 +121,8 @@
 
   <!-- Barra fixa no celular -->
   <div class="barra-celular" id="barra-celular">
-    <span><b>Proposta gratuita</b><small>Sem compromisso</small></span>
-    <a class="btn btn-ciano" href="#proposta">Pedir proposta</a>
+    <span><b>A partir de R$ 49,90/mês</b><small>Sem taxa de criação</small></span>
+    <a class="btn btn-ciano" href="#prontos">Escolher o meu</a>
   </div>
 
   <script src="firebase-config.js"></script>
