@@ -130,6 +130,10 @@ h1,h2,h3,p{margin:0}a{color:var(--azul-claro);text-decoration:none}
 .bloco.escuro .num{color:rgba(255,255,255,.06)}
 /* Prontos para usar: preço dos planos */
 .prontos{padding-top:0}
+.selo-app{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 10px;border-radius:999px;background:var(--ciano-suave);color:var(--ciano-forte);font:700 12px/1.3 var(--f);letter-spacing:.02em}
+.acoes-bloco{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.acoes-bloco .link-sec{opacity:.8}
+.prontos .blocos>.bloco:nth-child(3){grid-column:1/-1}
 .bloco .preco{margin-top:22px;display:flex;flex-direction:column;gap:2px;transform:translateZ(24px)}
 .bloco .preco small{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
 .bloco .preco b{font:800 40px/1.05 var(--t);letter-spacing:-.04em;color:var(--texto)}
