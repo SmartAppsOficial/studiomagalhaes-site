@@ -105,6 +105,11 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 29/11/2026 (tarde, 2), Claude do Paulo (negócios: Área do Studio)
+- Nova `negocios/studio/`: início privado (login Google, mesmas regras do Firestore) com números do dia (propostas novas, clientes para entregar, contratos para assinar), atalhos, últimas propostas, o que aconteceu e as lojas no ar (lidas de `api.sitesm.com.br/studio/asaas/info`).
+- `negocios/studio/barra.js`: a mesma barra no topo do painel, de Clientes, das listas de modelos e do início (Início, Propostas, Modelos, Clientes, Contratos, Lojas no ar). Clientes agora troca de aba pelo endereço (`#contratos`); `clientes/sw.js` foi para `sm-clientes-6`.
+- Os endereços antigos continuam iguais (os e-mails de aviso apontam para `painel/`).
+
 ### 29/11/2026 (tarde), Claude do Paulo (negócios: uma página por produto)
 - `negocios/` virou a vitrine dos produtos: 4 cartões (Catálogo digital, Site de serviços, Site premium, SM OSDigital), cada um com a sua página. Links antigos (`#proposta`, `#como`, `#exemplos`, `#servicos`) vão sozinhos para `negocios/premium/`.
 - Novas: `negocios/catalogo/` e `negocios/servicos/` (para anúncio: exemplo no celular, o que vem, preço, pedido rápido em 4 campos; `produto.css` e `produto.js`) e `negocios/premium/` (o "como funciona", as 5 amostras, os preços "a partir de" e o formulário de proposta de antes).
