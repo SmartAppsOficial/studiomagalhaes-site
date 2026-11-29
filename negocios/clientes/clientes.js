@@ -48,7 +48,7 @@ async function carregarFirebase() {
   return { au, fs, a, db };
 }
 
-let fb, lista = [], busca = "", filtro = "todos", aberto = null, pararOuvir = null;
+let fb, lista = [], busca = "", filtro = "todos", aberto = null, pararOuvir = null, usuarioAtual = null;
 
 function telaEntrar(erro = "") {
   app.innerHTML = `<div class="entrar"><div class="entrar-cartao"><span class="marca">SM</span><h1>Clientes fechados</h1>
@@ -72,7 +72,7 @@ function telaLista(usuario) {
         <button type="button" role="tab" data-tela="contratos" aria-selected="${tela === "contratos"}">${ic("contrato")}Contratos</button></nav></header>
     <main class="caixa" data-conteudo></main>`;
   $("[data-sair]").addEventListener("click", () => fb.au.signOut(fb.a));
-  $(".abas-area").addEventListener("click", (e) => { const b = e.target.closest("[data-tela]"); if (!b) return; tela = b.dataset.tela; history.replaceState(null, "", tela === "contratos" ? "#contratos" : location.pathname); telaLista(usuario); });
+  $(".abas-area").addEventListener("click", (e) => { const b = e.target.closest("[data-tela]"); if (!b) return; tela = b.dataset.tela; history.replaceState(null, "", tela === "contratos" ? "#contratos" : location.pathname); window.dispatchEvent(new HashChangeEvent("hashchange")); telaLista(usuario); });
   if (tela === "contratos") { telaContratos($("[data-conteudo]")); return; }
   $("[data-conteudo]").innerHTML = `
       <div class="ferr"><label class="busca">${ic("busca")}<input type="search" data-busca placeholder="Buscar loja, responsável ou observação" value="${esc(busca)}"></label>
@@ -148,6 +148,13 @@ function abrirDetalhe(id) {
   });
 }
 
+// Barra da Área do Studio: "Clientes" e "Contratos" são a mesma página com #contratos.
+window.addEventListener("hashchange", () => {
+  const nova = location.hash === "#contratos" ? "contratos" : "clientes";
+  if (nova === tela || !usuarioAtual) return;
+  tela = nova; telaLista(usuarioAtual);
+});
+
 // ---------- Início ----------
 (async () => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -156,6 +163,7 @@ function abrirDetalhe(id) {
   iniciarContratos({ fb, toast, ic, lista: () => lista });
   fb.au.onAuthStateChanged(fb.a, (u) => {
     if (pararOuvir) { pararOuvir(); pararOuvir = null; }
+    usuarioAtual = u;
     if (!u) { lista = []; pararContratos(); telaEntrar(); return; }
     telaLista(u);
     pararOuvir = fb.fs.onSnapshot(fb.fs.query(fb.fs.collection(fb.db, "fechamentos"), fb.fs.orderBy("criadoEm", "desc"), fb.fs.limit(500)),
