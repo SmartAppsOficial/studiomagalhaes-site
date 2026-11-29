@@ -9,3 +9,5 @@ window.SM_FIREBASE = window.SM_FIREBASE || {
   projectId: "sm-negocios",
   appId: "1:357560204340:web:c4df9cb95d9bd03ed21e61"
 };
+// WhatsApp oficial do Studio Magalhães (somente números com DDI 55) para o botão "Ativar meu site" nas prévias.
+window.SM_STUDIO_WHATS = window.SM_STUDIO_WHATS || "5521998603673";

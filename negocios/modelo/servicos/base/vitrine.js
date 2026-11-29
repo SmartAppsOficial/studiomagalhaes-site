@@ -629,7 +629,9 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       pagoOnline: provOnline || '', obs: cliente.obs.trim()
     });
     if (!provOnline) {
-      const m = [`*${ehOrcamento() ? 'Orçamento' : 'Agendamento'} nº ${sol.numero} · ${V.nome}*`, ''];
+      const m = [];
+      if (C.modoAmostra) m.push('⚠️ *[PRÉVIA DE TESTE · STUDIO MAGALHÃES — NÃO É SITE OFICIAL]*', '');
+      m.push(`*${ehOrcamento() ? 'Orçamento' : 'Agendamento'} nº ${sol.numero} · ${V.nome}*`, '');
       if (lista.length) lista.forEach(s => m.push(`• *${s.nome}* (${C.precoPlanoTxt(s)}${s.duracao ? ` · ${C.duracaoTxt(s.duracao)}` : ''})`));
       else m.push('• Solicitação geral de atendimento');
       if (sol.profissional) m.push(`*Profissional:* ${sol.profissional}`);

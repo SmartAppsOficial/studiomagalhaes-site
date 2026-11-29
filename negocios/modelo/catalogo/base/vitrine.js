@@ -734,7 +734,9 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       nome: cliente.nome.trim(), whats: cliente.whats.trim(), pagamento: provOnline ? `${cliente.pagamento} (${provOnline})` : cliente.pagamento, pagoOnline: provOnline || '', troco: cliente.troco, obs: cliente.obs.trim()
     });
     if (!provOnline) {
-      const m = [`*Pedido nº ${pedido.numero} · ${V.nome}*`, ''];
+      const m = [];
+      if (C.modoAmostra) m.push('⚠️ *[PRÉVIA DE TESTE · STUDIO MAGALHÃES — NÃO É SITE OFICIAL]*', '');
+      m.push(`*Pedido nº ${pedido.numero} · ${V.nome}*`, '');
       for (const it of linhasItens) { m.push(`*${it.qtd}x ${it.nome}* · ${R(it.total)}`); it.detalhes.forEach(d => m.push(`   ${d}`)); }
       m.push('', `Subtotal: ${R(sub)}`);
       if (desconto > 0) m.push(`Desconto (${cupomCod}): - ${R(desconto)}`);

@@ -291,9 +291,12 @@
       <section class="est-grupo"><div class="est-linha"><a class="est-btn" style="flex:1" href="admin.html">${ic('cadeado')}Área do negócio</a><a class="est-btn" style="flex:1" href="../">${ic('lista')}Outros serviços</a></div></section>`;
 
     const fila = window.Nuvem ? window.Nuvem.fila().length : 0, us = window.Nuvem && window.Nuvem.usuario;
+    let swSalvo = '';
+    try { swSalvo = localStorage.getItem('sm-studio-whats') || window.SM_STUDIO_WHATS || ''; } catch { swSalvo = window.SM_STUDIO_WHATS || ''; }
     const secEnviar = () => `<section class="est-grupo" style="padding-top:12px">
         <h3 style="margin-bottom:8px"><span class="n">1</span>Enviar amostra online (WhatsApp / E-mail)</h3>
-        <p class="est-nota" style="margin:0 0 10px">Link exclusivo com o estilo aberto agora — abre sem login do Studio e sem pincel, com teste da Área do negócio.</p>
+        <p class="est-nota" style="margin:0 0 10px">Link exclusivo com o estilo aberto agora — faixa de aviso no topo, validade de <b>5 dias</b> e limite de <b>10 acessos</b> (sem login do Studio e sem pincel).</p>
+        <label class="est-campo" style="margin-bottom:10px"><span>Seu WhatsApp do Studio (botão "Ativar meu site" da prévia)</span><input class="est-entrada" data-studio-whats inputmode="tel" value="${esc(swSalvo)}" placeholder="(21) 99999-9999"></label>
         <div class="est-linha">
           <button type="button" class="est-btn est-btn-p" style="flex:1" data-amostra-whats>${ic('whats')}WhatsApp</button>
           <button type="button" class="est-btn" style="flex:1" data-amostra-email>${ic('envia')}E-mail</button>
@@ -362,6 +365,13 @@
     if (t.sub && t.sub !== lt.sub) tx.b = t.sub;
     if (t.botao && t.botao !== lt.botao) tx.bt = t.botao;
     if (Object.keys(tx).length) p.tx = tx;
+    p.id = (Math.random().toString(36).slice(2, 6) + Date.now().toString(36).slice(-4)).toLowerCase();
+    p.exp = Math.floor(Date.now() / 60000) + 5 * 24 * 60; // 5 dias
+    p.lim = 10; // máximo de 10 acessos
+    let sw = '';
+    try { sw = localStorage.getItem('sm-studio-whats') || window.SM_STUDIO_WHATS || ''; } catch { sw = window.SM_STUDIO_WHATS || ''; }
+    const swLimpo = String(sw).replace(/\D/g, '');
+    if (swLimpo.length >= 10) p.sw = swLimpo.length <= 11 ? '55' + swLimpo : swLimpo;
     const cod = C.codificar(p);
     let base = `${URL_PUB}${PASTA}/`;
     if (/^https?:\/\/[^/]*studiomagalhaes\.com\.br/i.test(location.origin)) {
@@ -449,6 +459,7 @@
     if (t.dataset.t) { clearTimeout(tDigita); tDigita = setTimeout(() => mudar(null, { [t.dataset.t]: t.value }), 150); }
     if (t.dataset.cor) mudar({ cores: { ...V().cores, [t.dataset.cor]: t.value } });
     if (t.matches('[data-whats]')) { C.dados.negocio.whats = t.value; C.salvar(); }
+    if (t.matches('[data-studio-whats]')) { try { localStorage.setItem('sm-studio-whats', t.value.trim()); } catch {} }
   });
   painel.addEventListener('change', async e => {
     const t = e.target;
@@ -489,12 +500,12 @@
     else if (d.amostraWhats !== undefined) {
       const url = gerarLinkAmostra(), v = V();
       const num = String(rascunho.contato || C.dados.negocio.whats || '').replace(/\D/g, ''), n = num && num.length <= 11 ? '55' + num : num;
-      const msg = `Olá! Preparei uma prévia exclusiva do Site de Serviços para *${v.nome}* (${N.ramo}), feita pelo Studio Magalhães.\n\nVocê pode testar o site e também a *Área do negócio* (agenda, serviços, galeria e cupons) direto pelo link:\n${url}\n\nMe diga o que achou!`;
+      const msg = `Olá! Preparei uma prévia de teste do Site de Serviços para *${v.nome}* (${N.ramo}), feita pelo Studio Magalhães.\n\nVocê pode testar o site e também a *Área do negócio* direto pelo link (esta prévia fica disponível por *5 dias* ou até *10 acessos* para você conhecer com calma):\n${url}\n\nMe diga o que achou!`;
       window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
     else if (d.amostraEmail !== undefined) {
       const url = gerarLinkAmostra(), v = V();
-      window.location.href = `mailto:?subject=${encodeURIComponent(`Prévia exclusiva · ${v.nome} (Studio Magalhães)`)}&body=${encodeURIComponent(`Olá!\n\nPreparei uma prévia navegável personalizada para ${v.nome}:\n${url}\n\nVocê também pode testar a Área do negócio no topo da página.\n\nAbraço,\nStudio Magalhães`)}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(`Prévia de teste · ${v.nome} (Studio Magalhães)`)}&body=${encodeURIComponent(`Olá!\n\nPreparei uma prévia navegável personalizada para ${v.nome} (esta prévia de teste fica disponível por 5 dias ou até 10 acessos):\n${url}\n\nVocê também pode testar a Área do negócio no topo da página.\n\nAbraço,\nStudio Magalhães`)}`;
     }
   });
 
