@@ -1,129 +1,122 @@
-/* 10 animações 3D exclusivas do ramo: Confeitaria, doces e bolos */
+/* 10 animações 3D exclusivas (com gradientes 3D e reflexos) · Confeitaria, doces e bolos */
 (() => {
   'use strict';
   const K = window.CenaKit;
-  const C = K.camada, S = K.svg3d, SM = K.sombra;
-  const macSolto = `<svg viewBox="0 0 60 44"><rect x="4" y="6" width="52" height="14" rx="7" style="fill:var(--p)"/><rect x="6" y="18" width="48" height="8" rx="4" fill="#fff5eb"/><rect x="4" y="24" width="52" height="14" rx="7" style="fill:var(--p)"/></svg>`;
-  const brigSolto = `<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="#4b2216"/><circle cx="20" cy="18" r="3" fill="#8f4a32"/><circle cx="34" cy="24" r="3" fill="#8f4a32"/><circle cx="24" cy="34" r="3" fill="#8f4a32"/></svg>`;
-  const soltosDoce = () => K.soltosPadrao(macSolto, K.morango(), brigSolto, K.coracao('var(--d)'));
+  const C = K.camada, S = K.svg3d, SM = K.sombra, BR = K.brilho;
+  const soltosConf = () => K.soltosPadrao(K.morango(), K.coracao('var(--p)'), K.estrela(), K.bolinha('var(--d)'));
+  const defs = `
+    <linearGradient id="cf-glace" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#f9a8d4"/></linearGradient>
+    <linearGradient id="cf-massa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>`;
 
   window.CENAS = {
     bolo() {
-      const rosetas = [122, 152, 184, 216, 248, 278].map((x, i) => `<g transform="translate(${x} ${148 + (i % 2) * 3})"><circle r="16" fill="#fff8f0"/><circle cy="-4" r="11" fill="#fffdf9"/></g>`).join('');
       return {
-        principal: S(SM(156, 16, 368) +
-          C(4, 0, `<path d="M170 318h60l14 42q2 6-6 6h-76q-8 0-6-6z" fill="#d7b67c"/><ellipse cx="200" cy="316" rx="150" ry="22" fill="#e8c88c"/><ellipse cx="200" cy="311" rx="134" ry="15" fill="#fff8ee" opacity=".75"/>`) +
-          C(8, .25, `<path d="M96 156h208v144q0 18-104 18t-104-18z" fill="#fff3e8"/><path d="M96 226q104 18 208 0v22q-104 18-208 0z" fill="#6e2e1d"/><path d="M96 268q104 18 208 0v14q-104 18-208 0z" style="fill:var(--p)" opacity=".88"/><ellipse cx="200" cy="156" rx="104" ry="24" fill="#fff3e6"/>`) +
-          C(12, .45, `<path d="M94 156c0-16 46-26 106-26s106 10 106 26v16c0 10-12 12-16 2s-10-8-14 14-14 26-20 4-14-6-20 26-16 32-22 2-12-8-18 18-16 20-20-6-14-10-20 20-18 22-22-10-14-12-20 12-20 6-20-26z" fill="#4b1d12"/>${rosetas}`) +
-          C(16, .7, `<g transform="translate(154 96)"><path d="M24 8c14 0 22 14 18 30s-14 24-18 24-14-8-18-24 4-30 18-30z" fill="#d92b3a"/><path d="M12 10l12-12 12 10-8 4-4-6-4 6z" fill="#3f8f3c"/></g>
-            <g transform="translate(204 102) rotate(12)"><path d="M20 6c12 0 18 12 15 26s-12 20-15 20-12-6-15-20 3-26 15-26z" fill="#e63946"/><path d="M10 8l10-10 10 8-6 3-4-5-4 5z" fill="#4aa146"/></g>`)),
-        soltos: soltosDoce()
+        principal: S(SM(164, 16, 366) +
+          C(5, 0, `<ellipse cx="200" cy="336" rx="154" ry="26" fill="url(#ck-branco)" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="86" y="176" width="228" height="154" rx="26" fill="url(#cf-glace)" stroke="#f9a8d4" stroke-width="3"/>
+            <rect x="86" y="236" width="228" height="24" fill="url(#ck-rosa)" opacity=".45"/>`) +
+          C(12, .35, `<path d="M84 190c0-20 18-32 40-32h152c22 0 40 12 40 32v20c-18 16-30 22-42 6s-26-10-36 16-26 24-38 4-26-14-36 16-24 22-38 4-24-12-42 8z" fill="url(#ck-choco)"/>
+            <ellipse cx="200" cy="166" rx="116" ry="24" fill="url(#ck-choco)"/>`) +
+          C(18, .65, `<g fill="url(#ck-ver)"><circle cx="144" cy="144" r="24"/><circle cx="200" cy="134" r="26"/><circle cx="256" cy="144" r="24"/></g>
+            <g fill="#22c55e"><path d="M134 122l10-12 10 12z"/><path d="M190 110l10-12 10 12z"/><path d="M246 122l10-12 10 12z"/></g>${BR(296, 108, .85)}`), defs),
+        soltos: soltosConf()
       };
     },
-
     doces() {
       return {
-        principal: S(SM(154, 16, 366) +
-          C(5, .1, `<path d="M118 232h164l-24 114q-4 14-18 14h-80q-14 0-18-14z" style="fill:var(--p)"/><g stroke="#000" stroke-opacity=".14" stroke-width="5"><path d="M148 234l10 124M176 234l4 126M200 234v126M224 234l-4 126M252 234l-10 124"/></g>`) +
-          C(10, .35, `<path d="M100 232c0-26 24-44 100-44s100 18 100 44q0 12-14 12H114q-14 0-14-12z" fill="#f7d3e0"/><path d="M122 194c0-24 22-40 78-40s78 16 78 40q0 10-12 10H134q-12 0-12-10z" fill="#fff7fa"/><path d="M148 158c0-22 18-38 52-48 26 10 52 26 52 48q0 10-12 10h-80q-12 0-12-10z" fill="#fde5ee"/><circle cx="200" cy="96" r="22" fill="#d92b3a"/>`) +
-          C(16, .6, `<g transform="translate(46 286)"><path d="M8 34h64l-8 30H16z" fill="#fff3e6"/><circle cx="40" cy="24" r="24" fill="#522316"/></g>
-            <g transform="translate(274 282)"><path d="M8 34h64l-8 30H16z" fill="#fff3e6"/><circle cx="40" cy="24" r="24" fill="#f7d3e0"/><circle cx="40" cy="14" r="6" style="fill:var(--p)"/></g>`)),
-        soltos: soltosDoce()
+        principal: S(SM(146, 15, 368) +
+          C(6, 0, `<path d="M126 218h148l-22 118q-4 16-20 16h-64q-16 0-20-16z" fill="url(#ck-rosa)" stroke="#fbcfe8" stroke-width="3"/>
+            <path d="M156 226l8 118M200 226v118M244 226l-8 118" stroke="#9d174d" stroke-width="5" opacity=".4"/>`) +
+          C(13, .4, `<path d="M108 220c0-42 42-68 92-68s92 26 92 68z" fill="url(#cf-glace)"/>
+            <path d="M134 168c16-42 44-62 66-62s50 20 66 62z" fill="url(#ck-rosa)"/>
+            <circle cx="200" cy="96" r="20" fill="url(#ck-ver)"/>`) +
+          C(18, .7, `<circle cx="96" cy="316" r="32" fill="url(#ck-choco)"/><circle cx="304" cy="316" r="32" fill="url(#ck-choco)"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     andares() {
       return {
-        principal: S(SM(156, 16, 368) +
-          C(4, 0, `<ellipse cx="200" cy="340" rx="146" ry="20" fill="#e2c286"/>`) +
-          C(8, .25, `<path d="M88 228h224v102q0 16-112 16T88 330z" fill="#fff4eb"/><path d="M88 296q112 18 224 0v18q-112 18-224 0z" style="fill:var(--p)"/><ellipse cx="200" cy="228" rx="112" ry="22" fill="#fff8f2"/>`) +
-          C(12, .45, `<path d="M126 126h148v96q0 14-74 14t-74-14z" fill="#fce4ec"/><path d="M126 196q74 14 148 0v14q-74 14-148 0z" style="fill:var(--d)"/><ellipse cx="200" cy="126" rx="74" ry="18" fill="#fff5f8"/>`) +
-          C(16, .7, `<circle cx="174" cy="110" r="14" style="fill:var(--p)"/><circle cx="200" cy="100" r="16" style="fill:var(--d)"/><circle cx="226" cy="110" r="14" style="fill:var(--p)"/><path d="M200 54l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" style="fill:var(--d)"/>`)),
-        soltos: soltosDoce()
+        principal: S(SM(164, 15, 366) +
+          C(6, 0, `<ellipse cx="200" cy="340" rx="154" ry="24" fill="url(#ck-branco)"/>
+            <rect x="78" y="216" width="244" height="118" rx="22" fill="url(#cf-glace)" stroke="#f9a8d4" stroke-width="3"/>
+            <rect x="122" y="114" width="156" height="106" rx="20" fill="url(#ck-rosa)" stroke="#fbcfe8" stroke-width="3"/>`) +
+          C(15, .45, `<rect x="78" y="294" width="244" height="20" fill="url(#ck-ouro)"/>
+            <rect x="122" y="186" width="156" height="18" fill="url(#ck-ouro)"/>
+            <circle cx="200" cy="94" r="24" fill="url(#ck-ver)"/>${BR(112, 92, .85)}${BR(292, 96, .8)}`), defs),
+        soltos: soltosConf()
       };
     },
-
     macarons() {
-      const mac = (x, y, c1, c2, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-78" y="-34" width="156" height="30" rx="15" fill="${c1}"/><rect x="-72" y="-6" width="144" height="16" rx="8" fill="${c2}"/><rect x="-78" y="8" width="156" height="30" rx="15" fill="${c1}"/></g>`;
       return {
-        principal: S(SM(146, 16, 368) +
-          C(6, 0, mac(200, 304, '#f29eb6', '#fff6f0', -3)) +
-          C(11, .3, mac(206, 224, '#f6cf71', '#fff8eb', 4)) +
-          C(16, .6, mac(196, 144, '#9dd6b8', '#fffaf3', -5))),
-        soltos: soltosDoce()
+        principal: S(SM(134, 15, 368) +
+          C(6, 0, `<rect x="104" y="264" width="192" height="58" rx="29" fill="url(#ck-rosa)"/><rect x="114" y="286" width="172" height="16" rx="8" fill="#fff"/>`) +
+          C(12, .35, `<rect x="112" y="192" width="176" height="58" rx="29" fill="url(#ck-ouro)"/><rect x="122" y="214" width="156" height="16" rx="8" fill="#fff"/>`) +
+          C(18, .65, `<rect x="120" y="120" width="160" height="58" rx="29" fill="url(#ck-vd)"/><rect x="130" y="142" width="140" height="16" rx="8" fill="#fff"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     fatia() {
       return {
-        principal: S(SM(156, 16, 368) +
-          C(5, 0, `<ellipse cx="200" cy="330" rx="146" ry="26" fill="#fff8f0"/>`) +
-          C(10, .3, `<polygon points="74,218 278,130 318,220 116,312" fill="#5e2516"/>
-            <polygon points="74,218 318,220 318,318 74,318" fill="#f7dec8"/>
-            <rect x="74" y="246" width="244" height="18" fill="#5e2516"/>
-            <rect x="74" y="282" width="244" height="16" style="fill:var(--p)"/>`) +
-          C(15, .6, `<path d="M72 218h248v16c-12 10-20-6-32 16s-22-4-34 12-22-6-34 14-24-8-36 10-22-8-34 12-22-8-34 6-26-4-44-16z" fill="#4b1c10"/>
-            <circle cx="246" cy="146" r="22" fill="#e63946"/><path d="M234 134l12-12 12 12" fill="#4aa146"/>`)),
-        soltos: soltosDoce()
+        principal: S(SM(164, 15, 366) +
+          C(6, 0, `<polygon points="74,218 326,162 326,316 74,316" fill="url(#cf-massa)" stroke="#b45309" stroke-width="3"/>
+            <polygon points="74,218 326,162 246,112 74,218" fill="url(#ck-choco)"/>`) +
+          C(14, .45, `<path d="M74 252l252-24v20L74 272z" fill="url(#cf-glace)"/>
+            <path d="M74 282l252-18v18L74 300z" fill="url(#ck-rosa)"/>
+            <circle cx="236" cy="128" r="24" fill="url(#ck-ver)"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     torta() {
       return {
-        principal: S(SM(156, 16, 368) +
-          C(6, 0, `<path d="M74 236h252l-26 94q-6 18-26 18H126q-20 0-26-18z" fill="#d99a4e"/><ellipse cx="200" cy="236" rx="126" ry="28" fill="#e7b269"/>`) +
-          C(11, .35, `<ellipse cx="200" cy="230" rx="110" ry="22" fill="#d7e878"/>
-            <path d="M98 222c14-48 48-74 102-88 54 14 88 40 102 88-16 14-34 4-52 12s-34-4-50 8-34-12-50-4-36-4-52-16z" fill="#fffdf8"/>
-            <path d="M150 170c18-16 50-24 80-16" stroke="#f0c478" stroke-width="8" stroke-linecap="round" opacity=".6" fill="none"/>`) +
-          C(16, .65, `<g transform="translate(228 112) rotate(18)"><circle cx="26" cy="26" r="24" fill="#8bc34a"/><circle cx="26" cy="26" r="18" fill="#e6f5c9"/><path d="M26 8v36M8 26h36" stroke="#8bc34a" stroke-width="2.5"/></g>`)),
-        soltos: K.soltosPadrao(K.limao(), K.folha('#4aa146'), K.estrela(), K.coracao('var(--d)'))
+        principal: S(SM(160, 15, 366) +
+          C(6, 0, `<path d="M68 232h264l-26 94q-6 18-26 18H120q-20 0-26-18z" fill="url(#ck-pao)" stroke="#92400e" stroke-width="4"/>
+            <ellipse cx="200" cy="232" rx="132" ry="30" fill="#84cc16"/>`) +
+          C(14, .45, `<g fill="url(#ck-branco)"><circle cx="132" cy="204" r="36"/><circle cx="200" cy="184" r="44"/><circle cx="268" cy="204" r="36"/></g>
+            <path d="M188 142l12-22 12 22z" fill="#d97706" opacity=".65"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     brownie() {
       return {
-        principal: S(SM(152, 16, 368) +
-          C(6, 0, `<rect x="86" y="218" width="228" height="122" rx="16" fill="#4b1f12"/><rect x="86" y="200" width="228" height="36" rx="14" fill="#6b301d"/>`) +
-          C(11, .35, `<circle cx="200" cy="176" r="56" fill="#fff7e8"/>`) +
-          C(16, .65, `<path d="M150 166c18-26 82-26 100 0 10 14 14 48 6 62-12 6-18-14-28 16s-22-14-30 20-20-16-28 8-18-22-24-44z" fill="#351209"/>
-            <circle cx="200" cy="116" r="16" fill="#e63946"/>`)),
-        soltos: soltosDoce()
+        principal: S(SM(156, 15, 366) +
+          C(6, 0, `<rect x="86" y="206" width="228" height="124" rx="22" fill="url(#ck-choco)" stroke="#291006" stroke-width="4"/>`) +
+          C(14, .45, `<circle cx="200" cy="166" r="64" fill="url(#ck-branco)"/>
+            <path d="M148 146c26 24 44 40 52 40s26-16 52-40c-14-30-34-46-52-46s-38 16-52 46z" fill="url(#ck-choco)"/>
+            <circle cx="200" cy="96" r="18" fill="url(#ck-ver)"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     kit() {
       return {
-        principal: S(SM(158, 16, 368) +
-          C(5, 0, `<rect x="64" y="168" width="272" height="178" rx="22" fill="#fff7fa"/><rect x="52" y="132" width="296" height="46" rx="14" style="fill:var(--p)"/>
-            <rect x="176" y="132" width="48" height="214" style="fill:var(--d)"/>`) +
-          C(12, .35, `<path d="M200 132c-54-12-84-52-50-76s68 14 50 76zM200 132c54-12 84-52 50-76s-68 14-50 76z" fill="none" style="stroke:var(--d)" stroke-width="16"/>`) +
-          C(16, .65, `<circle cx="118" cy="246" r="22" fill="#522316"/><circle cx="282" cy="246" r="22" style="fill:var(--p)"/>`)),
-        soltos: soltosDoce()
+        principal: S(SM(164, 15, 366) +
+          C(6, 0, `<rect x="74" y="154" width="252" height="186" rx="24" fill="url(#cf-glace)" stroke="#f472b6" stroke-width="4"/>
+            <rect x="64" y="128" width="272" height="44" rx="14" fill="url(#ck-rosa)"/>`) +
+          C(15, .45, `<rect x="182" y="128" width="36" height="212" fill="url(#ck-ouro)"/>
+            <ellipse cx="164" cy="108" rx="40" ry="22" transform="rotate(-20 164 108)" fill="url(#ck-ouro)"/>
+            <ellipse cx="236" cy="108" rx="40" ry="22" transform="rotate(20 236 108)" fill="url(#ck-ouro)"/>`), defs),
+        soltos: soltosConf()
       };
     },
-
     naked() {
       return {
-        principal: S(SM(154, 16, 368) +
-          C(5, 0, `<ellipse cx="200" cy="336" rx="142" ry="20" fill="#d9b277"/>`) +
-          C(9, .25, `<rect x="104" y="276" width="192" height="50" rx="14" fill="#d99a4e"/><rect x="108" y="254" width="184" height="26" rx="12" fill="#fff7ee"/>
-            <rect x="104" y="206" width="192" height="50" rx="14" fill="#d99a4e"/><rect x="108" y="184" width="184" height="26" rx="12" fill="#fff7ee"/>
-            <rect x="104" y="138" width="192" height="48" rx="14" fill="#d99a4e"/>`) +
-          C(15, .6, `<circle cx="144" cy="128" r="20" fill="#e63946"/><circle cx="200" cy="120" r="22" fill="#3a2352"/><circle cx="256" cy="128" r="20" fill="#e63946"/>
-            <path d="M168 110c14-14 36-14 48 0" stroke="#4aa146" stroke-width="8" stroke-linecap="round" fill="none"/>`)),
-        soltos: soltosDoce()
+        principal: S(SM(154, 15, 366) +
+          C(6, 0, `<rect x="96" y="268" width="208" height="58" rx="16" fill="url(#cf-massa)"/>
+            <rect x="96" y="198" width="208" height="58" rx="16" fill="url(#cf-massa)"/>
+            <rect x="96" y="128" width="208" height="58" rx="16" fill="url(#cf-massa)"/>`) +
+          C(14, .45, `<rect x="104" y="252" width="192" height="22" rx="11" fill="url(#ck-branco)"/>
+            <rect x="104" y="182" width="192" height="22" rx="11" fill="url(#ck-branco)"/>
+            <g fill="url(#ck-ver)"><circle cx="152" cy="116" r="22"/><circle cx="200" cy="108" r="24"/><circle cx="248" cy="116" r="22"/></g>`), defs),
+        soltos: soltosConf()
       };
     },
-
     donuts() {
-      const dn = (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="66" fill="#e5a14d"/><path d="M-60-12a60 60 0 1 1 120 0c-8 14-16-4-26 12s-20-6-34 8-22-10-34 4-22-4-26-24z" fill="${c}"/><circle r="22" fill="#1e130e" opacity=".45"/>
-        <rect x="-32" y="-36" width="12" height="5" rx="2.5" fill="#fff" transform="rotate(-20 -32 -36)"/><rect x="18" y="-32" width="12" height="5" rx="2.5" fill="#ffe169" transform="rotate(24 18 -32)"/><rect x="26" y="16" width="12" height="5" rx="2.5" fill="#fff" transform="rotate(-15 26 16)"/></g>`;
       return {
-        principal: S(SM(156, 16, 368) +
-          C(6, 0, dn(144, 246, '#5a2417')) +
-          C(11, .35, dn(258, 246, 'var(--d)')) +
-          C(16, .65, dn(200, 146, 'var(--p)'))),
-        soltos: soltosDoce()
+        principal: S(SM(154, 15, 368) +
+          C(6, 0, `<circle cx="200" cy="202" r="126" fill="url(#ck-pao)" stroke="#92400e" stroke-width="4"/>
+            <path d="M90 184c14-64 62-104 110-104s96 40 110 104c-16 24-36 8-54 24s-36-10-56 10-38-22-56-6-38 14-54-28z" fill="url(#ck-rosa)"/>
+            <circle cx="200" cy="202" r="44" fill="#1e130e"/>`) +
+          C(16, .5, `<g stroke-width="10" stroke-linecap="round"><path d="M138 134l16-8" stroke="#fef08a"/><path d="M236 126l14 10" stroke="#38bdf8"/><path d="M268 176l-10 14" stroke="#86efac"/><path d="M126 184l14 10" stroke="#fff"/></g>`), defs),
+        soltos: soltosConf()
       };
     }
   };
@@ -139,9 +132,5 @@
     kit: 'Kit festa na caixa com laço',
     naked: 'Naked cake com frutas',
     donuts: 'Donuts gourmet coloridos'
-  };
-  window.CENAS_ICONES = {
-    bolo: 'cat-bolo', doces: 'cat-doce', andares: 'cat-bolo', macarons: 'cat-doce', fatia: 'cat-bolo',
-    torta: 'cat-doce', brownie: 'cat-doce', kit: 'cat-presente', naked: 'cat-bolo', donuts: 'cat-doce'
   };
 })();

@@ -62,13 +62,13 @@
     <header><a class="marca" href="../"><img src="../assets/icones/icone-192.png" alt=""><span><b>Studio Magalhães</b><small>Site de Serviços</small></span></a>
       <div class="topo-acoes">
         <a class="voltar" href="../catalogo/">Comércio e comida (14)</a>
-        <a class="voltar ativo" href="./">Serviços (10)</a>
+        <a class="voltar ativo" href="./">Serviços (11)</a>
         <button type="button" class="btn-instalar" id="btn-instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Instalar app</button>
       </div>
     </header>
     <div class="dica-instalar" id="dica-instalar" hidden></div>
     <h1>Site de Serviços <span>pronto por ramo</span></h1>
-    <p class="intro">10 modelos feitos para prestadores de serviço e profissionais: topo com animação 3D, lista de serviços com duração e valor (fixo ou sob orçamento), equipe, portfólio, depoimentos, FAQ e agendamento ou orçamento pronto no WhatsApp — com Área do negócio inclusa.</p>
+    <p class="intro">11 modelos feitos para prestadores de serviço e profissionais: topo com animação 3D, lista de serviços com duração e valor (fixo ou sob orçamento), equipe, portfólio, depoimentos, FAQ e agendamento ou orçamento pronto no WhatsApp — com Área do negócio inclusa.</p>
     <ul class="pontos"><li>Agendamento ou orçamento no WhatsApp</li><li>Presencial, a domicílio ou 100% online</li><li>Área do negócio com agenda e lembrete</li><li>Mercado Pago e InfinitePay opcionais</li><li>10 animações 3D por ramo</li></ul>
     <div class="grade" id="grade"></div>
     <footer>Negócios de demonstração: nomes, serviços e valores são exemplos.<span class="sw-status" id="sw-status"></span></footer>
@@ -84,7 +84,8 @@
       { pasta: 'arquitetura', nome: 'Arquitetura, engenharia e reformas', desc: 'Portfólio de projetos, tipo de obra/m², etapas e orçamento personalizado.', c1: '#1e1b18', c2: '#8c6849', foto: 'arquitetura/fotos/interiores.jpg' },
       { pasta: 'assistencia', nome: 'Assistência técnica e manutenção', desc: 'Celulares, notebooks e ar-condicionado: balcão ou visita técnica com garantia.', c1: '#101b2b', c2: '#2563eb', foto: 'assistencia/fotos/eletronicos.jpg' },
       { pasta: 'autoescola', nome: 'Autoescola e cursos', desc: 'Categorias A/B/AB, reciclagem, aulas práticas e simulação rápida de matrícula.', c1: '#141e2e', c2: '#e08b16', foto: 'autoescola/fotos/carro.jpg' },
-      { pasta: 'fotografia', nome: 'Fotografia e eventos', desc: 'Portfólio em tela cheia, pacotes de ensaios e casamentos com orçamento por data.', c1: '#19141d', c2: '#a65c87', foto: 'fotografia/fotos/estudio.jpg' }
+      { pasta: 'fotografia', nome: 'Fotografia e eventos', desc: 'Portfólio em tela cheia, pacotes de ensaios e casamentos com orçamento por data.', c1: '#19141d', c2: '#a65c87', foto: 'fotografia/fotos/estudio.jpg' },
+      { pasta: 'encanador', nome: 'Encanador e hidráulica 24h', desc: 'Plantão 24 horas, caça-vazamentos sem quebra-quebra, desentupimento, registros e visita a domicílio.', c1: '#081b2d', c2: '#0284c7', foto: 'encanador/fotos/hidraulica.jpg' }
     ];
     document.getElementById('grade').innerHTML = MODELOS.map(m => `
       <article class="modelo" style="--c1:${m.c1};--c2:${m.c2}"><span class="selo">Pronto</span><div class="capa"><img src="${m.foto}" alt=""></div>

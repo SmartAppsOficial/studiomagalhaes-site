@@ -1,120 +1,135 @@
-/* 10 animações 3D exclusivas do ramo: Açaí e sorvetes */
+/* 10 animações 3D exclusivas (com gradientes 3D e reflexos) · Açaí e sorvetes */
 (() => {
   'use strict';
   const K = window.CenaKit;
-  const C = K.camada, S = K.svg3d, SM = K.sombra;
-  const bananaSolta = `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" fill="#ffe799"/><circle cx="25" cy="25" r="16" fill="#fff4c7"/><circle cx="21" cy="23" r="1.8" fill="#c9a55c"/><circle cx="29" cy="23" r="1.8" fill="#c9a55c"/></svg>`;
-  const bagaSolta = `<svg viewBox="0 0 50 50"><circle cx="18" cy="28" r="12" fill="#3a0d52"/><circle cx="32" cy="24" r="11" fill="#521773"/><circle cx="24" cy="14" r="10" fill="#6b238c"/></svg>`;
-  const soltosAcai = () => K.soltosPadrao(bagaSolta, K.morango(), bananaSolta, K.estrela());
+  const C = K.camada, S = K.svg3d, SM = K.sombra, BR = K.brilho;
+  const bananaSolta = `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="19" fill="#fde68a" stroke="#eab308" stroke-width="2"/><circle cx="25" cy="25" r="13" fill="#fef3c7"/><circle cx="21" cy="21" r="2" fill="#a16207"/><circle cx="29" cy="23" r="2" fill="#a16207"/><circle cx="25" cy="29" r="2" fill="#a16207"/></svg>`;
+  const soltosAcai = () => K.soltosPadrao(K.morango(), bananaSolta, K.folha('#22c55e'), K.estrela());
+  const defs = `
+    <linearGradient id="ac-roxo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9333ea"/><stop offset="48%" stop-color="#581c87"/><stop offset="100%" stop-color="#2e1065"/></linearGradient>
+    <linearGradient id="ac-rosa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="50%" stop-color="#f472b6"/><stop offset="100%" stop-color="#be185d"/></linearGradient>
+    <linearGradient id="ac-creme" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/></linearGradient>
+    <linearGradient id="ac-cone" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></linearGradient>`;
 
   window.CENAS = {
     acai() {
-      const granola = [[142, 140], [166, 134], [228, 136], [248, 144], [198, 130]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5.5" transform="rotate(${i * 29 - 20} ${x} ${y})" fill="${i % 2 ? '#d99a4e' : '#b87630'}"/>`).join('');
       return {
-        principal: S(SM(116, 15, 370) +
-          C(4, 0, `<g transform="rotate(18 248 92)"><rect x="242" y="24" width="16" height="148" rx="8" style="fill:var(--d)"/><ellipse cx="250" cy="26" rx="16" ry="10" style="fill:var(--d)"/></g>`) +
-          C(8, .25, `<path d="M108 158h184l-24 188q-3 18-22 18h-92q-19 0-22-18z" fill="#471261"/><path d="M115 210c28 16 58-10 85 4s54-12 85 2l-4 32c-30-10-56 12-84 0s-54 12-86-4z" fill="#fff7e6" opacity=".92"/><path d="M122 276c26 14 54-8 78 4s50-10 78 2l-4 24c-26-8-50 10-76 0s-48 8-80-4z" style="fill:var(--p)" opacity=".7"/><rect x="102" y="146" width="196" height="22" rx="11" fill="#ffffff" opacity=".24"/>`) +
-          C(12, .45, `<path d="M110 156c0-42 38-70 90-70s90 28 90 70q0 10-12 10H122q-12 0-12-10z" fill="#5e1b7d"/>${granola}
-            <circle cx="144" cy="122" r="16" fill="#ffe799"/><circle cx="248" cy="122" r="15" fill="#ffe799"/>`) +
-          C(16, .7, `<g transform="translate(174 58)"><path d="M26 10c14 0 22 14 18 30s-14 24-18 24-14-8-18-24 4-30 18-30z" fill="#e63946"/><path d="M14 12l12-12 12 12-8 3-4-5-4 5z" fill="#4aa146"/></g>`)),
+        principal: S(SM(132, 16, 368) +
+          C(5, 0, `<path d="M114 146h172l-26 198q-4 18-24 18h-72q-20 0-24-18z" fill="url(#ac-roxo)" stroke="#a855f7" stroke-width="3"/>
+            <path d="M126 196q74 22 148 0l-6 46q-68 18-136 0z" fill="url(#ac-creme)"/>
+            <path d="M134 268q66 18 132 0l-5 36q-62 16-122 0z" fill="url(#ac-rosa)"/>
+            <path d="M114 146h172l-26 198q-4 18-24 18h-72q-20 0-24-18z" fill="url(#ck-vidro)"/>
+            <rect x="134" y="164" width="14" height="162" rx="7" fill="#fff" opacity=".32"/>`) +
+          C(11, .35, `<ellipse cx="200" cy="144" rx="94" ry="26" fill="url(#ac-roxo)" stroke="#c084fc" stroke-width="3"/>
+            <path d="M122 142c16-48 56-68 78-68s62 20 78 68z" fill="url(#ac-roxo)"/>
+            <path d="M150 112c22-24 60-24 88 0" fill="none" stroke="#c084fc" stroke-width="8" stroke-linecap="round" opacity=".55"/>`) +
+          C(17, .65, `<circle cx="154" cy="126" r="22" fill="url(#ac-creme)" stroke="#eab308" stroke-width="2"/><circle cx="246" cy="126" r="22" fill="url(#ac-creme)" stroke="#eab308" stroke-width="2"/>
+            <path d="M200 72c18 0 28 18 22 38s-16 22-22 22-16-2-22-22 4-38 22-38z" fill="url(#ck-ver)"/>
+            <path d="M188 76l12-14 12 14-8 4-4-6-4 6z" fill="#22c55e"/>
+            <rect x="242" y="40" width="18" height="114" rx="9" transform="rotate(14 250 96)" style="fill:var(--d)" stroke="#fff" stroke-width="2"/>${BR(112, 86, .8)}`), defs),
         soltos: soltosAcai()
       };
     },
-
     sorvete() {
       return {
-        principal: S(SM(92, 12, 374) +
-          C(5, 0, `<g transform="rotate(24 252 106)"><rect x="236" y="42" width="32" height="128" rx="6" fill="#d99a4e"/></g>`) +
-          C(8, .25, `<path d="M132 214h136l-58 148q-10 18-20 0z" fill="#eab368"/><g stroke="#b6782f" stroke-opacity=".42" stroke-width="3"><path d="M148 232l72 72M164 214l78 78M252 232l-72 72M236 214l-78 78"/></g>`) +
-          C(12, .45, `<circle cx="156" cy="184" r="50" style="fill:var(--p)"/><circle cx="244" cy="184" r="50" style="fill:var(--d)"/>`) +
-          C(16, .65, `<circle cx="200" cy="134" r="54" fill="#fff5e6"/><path d="M150 124c10-28 42-44 74-36 16 4 28 16 32 32-12 6-18-4-26 10s-16 14-24 0-16 16-24 2-18 6-32-8z" fill="#5a2417"/><circle cx="200" cy="76" r="18" fill="#e63946"/>`)),
+        principal: S(SM(104, 15, 368) +
+          C(6, 0, `<path d="M138 194h124l-56 158q-6 14-12 0z" fill="url(#ac-cone)" stroke="#92400e" stroke-width="3"/>
+            <path d="M156 218l56 56M172 268l40 40M244 218l-56 56" stroke="#78350f" stroke-width="4" opacity=".4"/>`) +
+          C(12, .35, `<circle cx="164" cy="166" r="54" fill="url(#ac-rosa)"/><ellipse cx="148" cy="148" rx="14" ry="8" transform="rotate(-24 148 148)" fill="#fff" opacity=".45"/>
+            <circle cx="236" cy="166" r="54" fill="url(#ac-creme)"/><ellipse cx="222" cy="148" rx="14" ry="8" transform="rotate(-24 222 148)" fill="#fff" opacity=".65"/>`) +
+          C(17, .65, `<circle cx="200" cy="116" r="54" fill="url(#ac-roxo)"/><ellipse cx="182" cy="96" rx="16" ry="9" transform="rotate(-24 182 96)" fill="#e9d5ff" opacity=".45"/>
+            <circle cx="200" cy="64" r="18" fill="url(#ck-ver)"/><circle cx="195" cy="59" r="5" fill="#fff" opacity=".65"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     tigela() {
       return {
-        principal: S(SM(160, 16, 366) +
-          C(6, 0, `<path d="M56 200h288c-12 96-62 146-144 146S68 296 56 200z" fill="#fff8f0"/><path d="M68 242h264l-10 34H78z" style="fill:var(--p)"/>`) +
-          C(11, .35, `<ellipse cx="200" cy="198" rx="136" ry="38" fill="#4f146b"/><ellipse cx="200" cy="192" rx="122" ry="30" fill="#68208a"/>`) +
-          C(16, .65, `<circle cx="132" cy="182" r="20" fill="#ffe799"/><circle cx="164" cy="176" r="20" fill="#ffe799"/>
-            <circle cx="222" cy="176" r="22" fill="#e63946"/><circle cx="264" cy="186" r="20" fill="#8bc34a"/>
-            <path d="M124 206c28-10 124-10 152 0" stroke="#fff7e2" stroke-width="10" stroke-linecap="round" fill="none"/>`)),
+        principal: S(SM(164, 16, 364) +
+          C(6, 0, `<path d="M54 202h292c-12 96-66 142-146 142S66 298 54 202z" fill="url(#ck-branco)" stroke="#cbd5e1" stroke-width="4"/>
+            <path d="M78 242h244" stroke="var(--p)" stroke-width="10" opacity=".25"/>
+            <ellipse cx="200" cy="202" rx="146" ry="38" fill="url(#ac-roxo)" stroke="#c084fc" stroke-width="4"/>`) +
+          C(13, .4, `<g fill="url(#ac-creme)"><circle cx="132" cy="196" r="24"/><circle cx="166" cy="186" r="24"/><circle cx="200" cy="182" r="24"/></g>
+            <g fill="url(#ck-ver)"><circle cx="242" cy="188" r="20"/><circle cx="272" cy="198" r="18"/></g>
+            <circle cx="204" cy="212" r="14" fill="#22c55e"/><circle cx="164" cy="214" r="12" fill="url(#ck-choco)"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     barca() {
       return {
-        principal: S(SM(168, 16, 366) +
-          C(6, 0, `<path d="M28 214h344l-42 98q-12 24-40 24H110q-28 0-40-24z" fill="#fffaf4"/><path d="M36 214h328l-14 26H50z" style="fill:var(--p)"/>`) +
-          C(11, .35, `<ellipse cx="200" cy="204" rx="146" ry="34" fill="#521670"/>`) +
-          C(16, .65, `<circle cx="104" cy="192" r="22" fill="#e63946"/><circle cx="152" cy="188" r="22" fill="#ffe799"/>
-            <circle cx="200" cy="182" r="26" fill="#fff5e6"/><circle cx="248" cy="188" r="22" fill="#d99a4e"/><circle cx="294" cy="194" r="20" fill="#8bc34a"/>`)),
+        principal: S(SM(176, 15, 360) +
+          C(6, 0, `<path d="M26 226c52-30 296-30 348 0l-42 84c-48 26-216 26-264 0z" fill="url(#ck-branco)" stroke="#cbd5e1" stroke-width="4"/>
+            <ellipse cx="200" cy="228" rx="154" ry="34" fill="url(#ac-roxo)"/>`) +
+          C(13, .4, `<circle cx="114" cy="222" r="24" fill="url(#ac-creme)"/><circle cx="158" cy="214" r="24" fill="url(#ac-rosa)"/>
+            <circle cx="204" cy="212" r="24" fill="url(#ck-ver)"/><circle cx="248" cy="216" r="24" fill="#22c55e"/>
+            <circle cx="290" cy="224" r="22" fill="url(#ck-ouro)"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     sundae() {
       return {
-        principal: S(SM(118, 14, 368) +
-          C(5, 0, `<path d="M148 344h104l-14-18h-76zM186 286h28v44h-28z" fill="#dce8f2"/><path d="M104 166h192l-30 112q-8 22-32 22h-68q-24 0-32-22z" fill="#e8f3fc"/>`) +
-          C(10, .35, `<circle cx="164" cy="156" r="44" fill="#fff6e8"/><circle cx="236" cy="156" r="44" style="fill:var(--d)"/><circle cx="200" cy="112" r="48" style="fill:var(--p)"/>`) +
-          C(16, .65, `<path d="M158 106c14-26 70-26 84 0-14 14-20-6-32 16s-22-12-30 14-16-14-22-30z" fill="#522114"/><circle cx="200" cy="64" r="16" fill="#e63946"/>`)),
+        principal: S(SM(122, 15, 368) +
+          C(6, 0, `<path d="M128 164h144l-28 122h-88z" fill="url(#ck-branco)" stroke="#cbd5e1" stroke-width="4"/>
+            <path d="M128 164h144l-28 122h-88z" fill="url(#ck-vidro)"/>
+            <rect x="184" y="284" width="32" height="46" rx="10" fill="url(#ck-aco)"/><ellipse cx="200" cy="336" rx="68" ry="18" fill="url(#ck-aco)"/>`) +
+          C(13, .4, `<path d="M122 170c16-54 54-78 78-78s62 24 78 78z" fill="url(#ac-creme)"/>
+            <path d="M138 148c16 14 26 28 36 28s14-18 26-18 16 24 28 24 18-16 32-24c-12-34-36-54-60-54s-48 16-62 44z" fill="url(#ck-choco)"/>
+            <circle cx="200" cy="76" r="20" fill="url(#ck-ver)"/><circle cx="194" cy="70" r="6" fill="#fff" opacity=".65"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     picole() {
       return {
-        principal: S(SM(122, 14, 370) +
-          C(6, 0, `<g transform="rotate(-14 200 200)"><rect x="184" y="256" width="32" height="106" rx="16" fill="#e5b16c"/><rect x="124" y="64" width="152" height="206" rx="76" style="fill:var(--p)"/></g>`) +
-          C(13, .4, `<g transform="rotate(-14 200 200)"><path d="M124 138c0-42 34-74 76-74s76 32 76 74v26c-16 14-24-8-38 14s-26-8-38 12-26-10-38 8-26-6-38-18z" fill="#4b1d12"/>
-            <rect x="152" y="106" width="14" height="5" rx="2.5" fill="#fff" transform="rotate(-24 152 106)"/><rect x="214" y="96" width="14" height="5" rx="2.5" style="fill:var(--d)" transform="rotate(20 214 96)"/></g>`)),
+        principal: S(SM(104, 15, 368) +
+          C(5, 0, `<rect x="182" y="246" width="36" height="106" rx="18" fill="url(#ck-mad)"/>`) +
+          C(12, .35, `<rect x="122" y="64" width="156" height="206" rx="78" fill="url(#ac-roxo)" stroke="#c084fc" stroke-width="3"/>
+            <path d="M122 142c36-20 120-20 156 0v32c-36-18-120-18-156 0z" fill="url(#ac-creme)"/>
+            <rect x="148" y="96" width="18" height="132" rx="9" fill="#fff" opacity=".32"/>`) +
+          C(17, .65, `<path d="M234 94c14-14 34-12 42 4l-26 30z" fill="url(#ck-choco)"/>${BR(112, 92, .8)}`), defs),
         soltos: soltosAcai()
       };
     },
-
     shake() {
       return {
-        principal: S(SM(122, 14, 368) +
-          C(5, 0, `<path d="M236 28l18 6-24 114" stroke="var(--d)" stroke-width="12" stroke-linecap="round" fill="none"/>`) +
-          C(9, .25, `<path d="M114 150h172l-22 192q-4 18-24 18h-80q-20 0-24-18z" style="fill:var(--p)"/><path d="M120 206c28 16 54-12 80 4s54-12 80 2l-4 36c-28-10-52 12-76 0s-50 10-82-4z" fill="#fff7ee" opacity=".88"/>`) +
-          C(15, .6, `<path d="M114 150c0-44 38-74 86-74s86 30 86 74z" fill="#fff8f2"/><circle cx="200" cy="68" r="20" fill="#e63946"/>`)),
+        principal: S(SM(122, 15, 368) +
+          C(5, 0, `<rect x="234" y="34" width="18" height="134" rx="9" transform="rotate(14 242 98)" style="fill:var(--d)"/>
+            <path d="M118 152h164l-24 196q-4 14-18 14h-80q-14 0-18-14z" fill="url(#ac-rosa)" stroke="#fbcfe8" stroke-width="3"/>
+            <path d="M126 218q74 22 148 0l-6 46q-68 18-136 0z" fill="url(#ac-creme)" opacity=".8"/>
+            <path d="M118 152h164l-24 196q-4 14-18 14h-80q-14 0-18-14z" fill="url(#ck-vidro)"/>`) +
+          C(14, .45, `<path d="M114 156c18-56 54-78 86-78s68 22 86 78z" fill="url(#ck-branco)"/>
+            <circle cx="200" cy="70" r="18" fill="url(#ck-ver)"/><circle cx="195" cy="65" r="5" fill="#fff" opacity=".7"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     casadinho() {
       return {
-        principal: S(SM(128, 15, 368) +
-          C(7, 0, `<path d="M108 148h184l-24 196q-4 18-22 18h-92q-18 0-22-18z" fill="#4c1469"/>
-            <path d="M200 148h92l-24 196q-4 18-22 18h-46z" fill="#f7ebd2"/>
-            <rect x="102" y="136" width="196" height="22" rx="11" fill="#ffffff" opacity=".28"/>`) +
-          C(13, .4, `<path d="M112 146c0-40 38-64 88-64v64z" fill="#68208a"/><path d="M200 82c50 0 88 24 88 64h-88z" fill="#fff6e0"/>`) +
-          C(17, .65, `<circle cx="164" cy="96" r="18" fill="#e63946"/><circle cx="236" cy="96" r="18" fill="#ffe799"/>`)),
+        principal: S(SM(134, 15, 368) +
+          C(6, 0, `<path d="M116 146h84v216h-60q-18 0-20-16z" fill="url(#ac-roxo)"/>
+            <path d="M200 146h84l-4 200q-2 16-20 16h-60z" fill="url(#ac-creme)"/>
+            <path d="M116 146h168l-24 200q-2 16-20 16h-80q-18 0-20-16z" fill="url(#ck-vidro)" stroke="#e9d5ff" stroke-width="3"/>`) +
+          C(14, .45, `<ellipse cx="164" cy="144" rx="54" ry="30" fill="url(#ac-roxo)"/><ellipse cx="236" cy="144" rx="54" ry="30" fill="url(#ac-creme)"/>
+            <circle cx="200" cy="124" r="20" fill="url(#ck-ver)"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     gelato() {
       return {
-        principal: S(SM(146, 16, 368) +
-          C(6, 0, `<path d="M84 188h232l-26 154q-4 18-24 18H134q-20 0-24-18z" style="fill:var(--p)"/><rect x="74" y="176" width="252" height="22" rx="11" style="fill:var(--d)"/>
-            <rect x="116" y="246" width="168" height="58" rx="14" fill="#fff8f0"/>`) +
-          C(13, .4, `<circle cx="148" cy="162" r="46" fill="#fff5e6"/><circle cx="252" cy="162" r="46" fill="#f29eb6"/><circle cx="200" cy="126" r="52" fill="#8fd694"/>`) +
-          C(17, .65, `<path d="M214 78c18-16 40-10 46 8-18 12-38 8-46-8z" fill="#46962e"/>`)),
+        principal: S(SM(154, 15, 366) +
+          C(6, 0, `<path d="M78 188h244l-24 144q-6 22-28 22H130q-22 0-28-22z" fill="url(#ck-branco)" stroke="var(--p)" stroke-width="5"/>
+            <rect x="64" y="168" width="272" height="32" rx="16" style="fill:var(--p)"/>
+            <rect x="128" y="246" width="144" height="58" rx="16" fill="url(#ac-roxo)"/>`) +
+          C(14, .45, `<circle cx="144" cy="152" r="46" fill="url(#ac-rosa)"/><circle cx="256" cy="152" r="46" fill="url(#ck-vd)"/>
+            <circle cx="200" cy="128" r="50" fill="url(#ac-creme)"/><ellipse cx="186" cy="108" rx="14" ry="8" fill="#fff" opacity=".7"/>`), defs),
         soltos: soltosAcai()
       };
     },
-
     split() {
       return {
-        principal: S(SM(164, 16, 366) +
-          C(5, 0, `<ellipse cx="200" cy="316" rx="164" ry="30" fill="#fff8f0"/>`) +
-          C(9, .25, `<path d="M44 268c54 46 258 46 312 0-34-18-72-24-156-24s-122 6-156 24z" fill="#ffe066"/>`) +
-          C(14, .5, `<circle cx="122" cy="212" r="48" fill="#fff5e6"/><circle cx="200" cy="196" r="52" fill="#f29eb6"/><circle cx="278" cy="212" r="48" fill="#6b3220"/>`) +
-          C(17, .7, `<circle cx="122" cy="156" r="14" fill="#e63946"/><circle cx="200" cy="138" r="16" fill="#e63946"/><circle cx="278" cy="156" r="14" fill="#e63946"/>`)),
+        principal: S(SM(172, 15, 360) +
+          C(6, 0, `<path d="M36 248c64-24 264-24 328 0l-28 66c-52 24-220 24-272 0z" fill="url(#ck-branco)" stroke="#cbd5e1" stroke-width="4"/>
+            <path d="M56 228c64-56 224-56 288 0" fill="none" stroke="url(#ck-ouro)" stroke-width="34" stroke-linecap="round"/>`) +
+          C(14, .45, `<circle cx="132" cy="186" r="44" fill="url(#ac-creme)"/><circle cx="200" cy="176" r="46" fill="url(#ac-rosa)"/>
+            <circle cx="268" cy="186" r="44" fill="url(#ck-choco)"/>
+            <circle cx="200" cy="128" r="16" fill="url(#ck-ver)"/>`), defs),
         soltos: soltosAcai()
       };
     }
@@ -131,9 +146,5 @@
     casadinho: 'Açaí + cupuaçu casadinho',
     gelato: 'Pote de gelato artesanal',
     split: 'Banana split clássica'
-  };
-  window.CENAS_ICONES = {
-    acai: 'cat-sorvete', sorvete: 'cat-sorvete', tigela: 'cat-sorvete', barca: 'cat-sorvete', sundae: 'cat-doce',
-    picole: 'cat-sorvete', shake: 'cat-refri', casadinho: 'cat-sorvete', gelato: 'cat-sorvete', split: 'cat-doce'
   };
 })();

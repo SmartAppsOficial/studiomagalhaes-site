@@ -1,6 +1,6 @@
 // Gerado por ferramentas/publicar.js. Não edite à mão.
-// Guarda o site modelo, os 14 ramos do catálogo e os 10 ramos de serviços para abrir mesmo sem internet.
-const VERSAO = 'sm-modelo-7dfaf5da27';
+// Guarda o site modelo, os 14 ramos do catálogo e os 11 ramos de serviços para abrir mesmo sem internet.
+const VERSAO = 'sm-modelo-a5ff15c204';
 const ARQUIVOS = [
   "./",
   "catalogo/",
@@ -383,6 +383,13 @@ const ARQUIVOS = [
   "servicos/clinica/fotos/online.jpg",
   "servicos/clinica/index.html",
   "servicos/clinica/negocio.js",
+  "servicos/encanador/admin.html",
+  "servicos/encanador/cenas.js",
+  "servicos/encanador/fotos/hidraulica.jpg",
+  "servicos/encanador/fotos/torneira.jpg",
+  "servicos/encanador/fotos/tubulacao.jpg",
+  "servicos/encanador/index.html",
+  "servicos/encanador/negocio.js",
   "servicos/escritorio/admin.html",
   "servicos/escritorio/cenas.js",
   "servicos/escritorio/fotos/contabil.jpg",

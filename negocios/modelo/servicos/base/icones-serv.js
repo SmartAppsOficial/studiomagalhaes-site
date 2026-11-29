@@ -22,12 +22,13 @@
     'sv-agenda': '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 14h2M13.5 14h2M8.5 17h2"/>',
     'sv-video': '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
     'sv-escudo': '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
-    'sv-estrela': '<path d="M12 3l2.6 5.4 6 .8-4.3 4.2 1 6L12 16.5 6.7 19.4l1-6-4.3-4.2 6-.8z"/>'
+    'sv-estrela': '<path d="M12 3l2.6 5.4 6 .8-4.3 4.2 1 6L12 16.5 6.7 19.4l1-6-4.3-4.2 6-.8z"/>',
+    'sv-gota': '<path d="M12 3.2S6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.2 12 3.2z"/><path d="M9.5 14.8a2.6 2.6 0 0 0 2.2 2.4"/>'
   });
   window.ICONES_SERVICO = [
     'sv-tesoura', 'sv-barba', 'sv-brilho', 'sv-saude', 'sv-coracao',
     'sv-chave', 'sv-carro', 'sv-haltere', 'sv-balanca', 'sv-maleta',
     'sv-planta', 'sv-regua', 'sv-chip', 'sv-volante', 'sv-capelo',
-    'sv-camera', 'sv-agenda', 'sv-video', 'sv-escudo', 'sv-estrela'
+    'sv-camera', 'sv-agenda', 'sv-video', 'sv-escudo', 'sv-estrela', 'sv-gota'
   ];
 })();
