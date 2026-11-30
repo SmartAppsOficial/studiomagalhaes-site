@@ -3,7 +3,7 @@
 // assistente Gemini (pelo Apps Script "SM Propostas", mesma chave do painel) e impressão em PDF.
 // Os contratos ficam na coleção "contratos" do Firestore; os dados do Studio (contratado)
 // ficam em config/contrato. Só a conta do Paulo lê e grava (regras do Firestore).
-import { CLAUSULAS, CAMPOS_PADRAO, totalMensal } from "./contrato-padrao.js";
+import { CLAUSULAS, CAMPOS_PADRAO, totalMensal, nomeProduto, totalDepoisIsencao, mesesIsencaoEmail } from "./contrato-padrao.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -11,10 +11,19 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const STATUS = { rascunho: "Rascunho", enviado: "Enviado ao cliente", assinado: "Assinado" };
 const PLANOS = {
   catalogo: [["49,90", "Catálogo digital · R$ 49,90/mês promocional (depois R$ 69,90)"]],
-  premium: [["79,90", "Site premium · R$ 79,90/mês promocional, sem atualizações (depois R$ 119,90)"], ["199,90", "Site premium · R$ 199,90/mês promocional, 2 atualizações (depois R$ 249,90)"]]
+  premium: [["79,90", "Site premium · R$ 79,90/mês promocional, sem atualizações (depois R$ 119,90)"], ["199,90", "Site premium · R$ 199,90/mês promocional, 2 atualizações (depois R$ 249,90)"]],
+  osdigital: [["179,90", "SM OSDigital · R$ 179,90/mês, até 3 técnicos"]]
 };
+const ehOSD = (d) => d.produto === "osdigital";
+const tituloDoc = (d) => ehOSD(d)
+  ? "Contrato de licença de uso e prestação de serviços do sistema SM OSDigital"
+  : "Contrato de prestação de serviços de criação, hospedagem e manutenção de site";
+const reais = (n) => "R$ " + n.toFixed(2).replace(".", ",");
+const linhaTotal = (d) => `Mensalidade total com adicionais: <b>${reais(totalMensal(d))}</b>${mesesIsencaoEmail(d) ? ` · depois dos ${mesesIsencaoEmail(d)} meses grátis do e-mail: <b>${reais(totalDepoisIsencao(d))}</b>` : ""}`;
 // Valor cheio de cada plano depois dos 12 meses do valor promocional de lançamento (decisão do Paulo, 29/11/2026).
 const CHEIO = { "49,90": "69,90", "79,90": "119,90", "199,90": "249,90" };
+const VALORES_OSD = { permanencia: "6", valorMensal: "179,90", valorCheio: "", atualizacoesMes: "0", valorAvulsa: "89,90", prazoEntrega: "7",
+  pagamentoOnline: false, dominioProprio: false, chatIA: false };
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const porExtenso = (d = new Date()) => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 const ord = (n) => n + "ª";
@@ -51,7 +60,7 @@ function qualificacao(c) {
 }
 export function textoContrato(c) {
   const q = qualificacao(c), cls = clausulasAtivas(c);
-  const linhas = ["CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE CRIAÇÃO, HOSPEDAGEM E MANUTENÇÃO DE SITE", "",
+  const linhas = [tituloDoc(c.dados).toUpperCase(), "",
     `De um lado, ${q.contratada}; e, de outro, ${q.contratante}, têm entre si justo e acordado o presente contrato, que se regerá pelas cláusulas a seguir.`, ""];
   cls.forEach((cl, i) => { linhas.push(`CLÁUSULA ${ord(i + 1)} – ${cl.titulo.toUpperCase()}`, cl.texto, ""); });
   linhas.push(`E, por estarem de acordo, as partes assinam este contrato${c.dados.testemunhas ? ", junto com as testemunhas abaixo" : ""}.`, "",
@@ -64,7 +73,7 @@ function htmlContrato(c) {
   const par = (t) => t.split("\n").map((l) => `<p>${marca(l)}</p>`).join("");
   const assin = (rot, nome) => `<div class="assin"><span></span><b>${esc(rot)}</b><small>${marca(nome)}</small></div>`;
   return `<article class="contrato-doc">
-    <h1>Contrato de prestação de serviços de criação, hospedagem e manutenção de site</h1>
+    <h1>${esc(tituloDoc(c.dados))}</h1>
     <p>De um lado, ${marca(q.contratada)}; e, de outro, ${marca(q.contratante)}, têm entre si justo e acordado o presente contrato, que se regerá pelas cláusulas a seguir.</p>
     ${cls.map((cl, i) => `<section><h2>Cláusula ${ord(i + 1)} – ${esc(cl.titulo)}</h2>${par(cl.texto)}</section>`).join("")}
     <p>E, por estarem de acordo, as partes assinam este contrato${c.dados.testemunhas ? ", junto com as testemunhas abaixo" : ""}.</p>
@@ -115,7 +124,7 @@ export function telaContratos(alvo) {
 function renderLista() {
   const g = $("[data-lista-contratos]"); if (!g) return;
   g.innerHTML = contratos.length ? contratos.map((c) => `<button type="button" class="cartao cartao-contrato" data-contrato="${esc(c.id)}">
-      <span class="corpo" style="padding-top:16px"><b>${esc(c.titulo)}</b><small>${esc(c.cliente || "Sem contratante")} · ${c.produto === "premium" ? "Site premium" : "Catálogo digital"}</small>
+      <span class="corpo" style="padding-top:16px"><b>${esc(c.titulo)}</b><small>${esc(c.cliente || "Sem contratante")} · ${nomeProduto(c.produto)}</small>
       <small>${c.atualizadoEm && c.atualizadoEm.toDate ? c.atualizadoEm.toDate().toLocaleDateString("pt-BR") : ""}</small>
       <span class="selo" data-s="${c.status === "assinado" ? "no-ar" : c.status === "enviado" ? "producao" : "fechado"}">${esc(STATUS[c.status] || "Rascunho")}</span></span></button>`).join("")
     : `<p class="vazio">Nenhum contrato ainda. Toque em “Novo contrato”.</p>`;
@@ -128,8 +137,11 @@ function novoContrato() {
   j.el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-de]"); if (!b) return;
     const f = fech.find((x) => x.id === b.dataset.de);
-    const premium = f && /premium/i.test((f.produto || "") + " " + (f.plano || ""));
-    const dados = { ...CAMPOS_PADRAO, produto: premium ? "premium" : "catalogo" };
+    const texto = f ? (f.produto || "") + " " + (f.plano || "") : "";
+    const osdF = /osdigital|ordem de servi/i.test(texto);
+    const premium = !osdF && /premium/i.test(texto);
+    const dados = { ...CAMPOS_PADRAO, produto: osdF ? "osdigital" : premium ? "premium" : "catalogo" };
+    if (osdF) Object.assign(dados, VALORES_OSD);
     if (premium) { dados.valorMensal = /199/.test(f.plano) ? "199,90" : "79,90"; dados.atualizacoesMes = /199/.test(f.plano) ? "2" : "0"; dados.permanencia = "0"; }
     dados.valorCheio = CHEIO[dados.valorMensal] || "";
     if (f) {
@@ -186,7 +198,7 @@ function abrirEditor(c) {
       atual.dados[t.dataset.d] = t.type === "checkbox" ? t.checked : t.value;
       if (t.type === "checkbox" || t.tagName === "SELECT") renderForm(el);
       renderPrevia(el);
-      const tot = $("[data-total] b", el); if (tot) tot.textContent = "R$ " + totalMensal(atual.dados).toFixed(2).replace(".", ",");
+      const tot = $("[data-total]", el); if (tot) tot.innerHTML = linhaTotal(atual.dados);
     }
     if (t.dataset.titulo !== undefined) atual.titulo = t.value;
     if (t.dataset.status !== undefined) atual.status = t.value;
@@ -198,7 +210,13 @@ function abrirEditor(c) {
     const t = e.target;
     if (t.dataset.liga) { (atual.clausulas[t.dataset.liga] ||= {}).desligada = !t.checked; renderPrevia(el); }
     if (t.dataset.plano) { const [val, , atu] = t.value.split("|"); atual.dados.valorMensal = val; atual.dados.valorCheio = CHEIO[val] || ""; atual.dados.atualizacoesMes = atu; renderForm(el); renderPrevia(el); }
-    if (t.dataset.produto) { atual.dados.produto = t.value; if (t.value === "premium") { atual.dados.permanencia = "0"; atual.dados.valorMensal = "79,90"; } else { atual.dados.permanencia = "6"; atual.dados.valorMensal = "49,90"; atual.dados.atualizacoesMes = "0"; } atual.dados.valorCheio = CHEIO[atual.dados.valorMensal] || ""; renderForm(el); renderPrevia(el); }
+    if (t.dataset.produto) {
+      atual.dados.produto = t.value;
+      if (t.value === "premium") { atual.dados.permanencia = "0"; atual.dados.valorMensal = "79,90"; }
+      else if (t.value === "osdigital") Object.assign(atual.dados, VALORES_OSD);
+      else { atual.dados.permanencia = "6"; atual.dados.valorMensal = "49,90"; atual.dados.atualizacoesMes = "0"; }
+      atual.dados.valorCheio = CHEIO[atual.dados.valorMensal] || ""; renderForm(el); renderPrevia(el);
+    }
   });
   el.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
@@ -221,7 +239,7 @@ function abrirEditor(c) {
 }
 function fecharEditor(el) { el.remove(); document.body.classList.remove("com-editor", "imprimindo"); atual = null; }
 function renderForm(el) {
-  const d = atual.dados, premium = d.produto === "premium";
+  const d = atual.dados, premium = d.produto === "premium", osdF = ehOSD(d);
   const lista = CLAUSULAS.filter((cl) => !cl.quando || cl.quando(d));
   const y = $("[data-form]", el).scrollTop;
   $("[data-form]", el).innerHTML = `
@@ -230,26 +248,29 @@ function renderForm(el) {
       ${campo("clienteEndereco", "Endereço completo")}${String(d.clienteDoc || "").replace(/\D/g, "").length > 11 ? campo("clienteRepresentante", "Representante (quem assina pela empresa)") : ""}
       ${campo("clienteTelefone", "Telefone / WhatsApp", 'inputmode="tel"')}${campo("clienteEmail", "E-mail", 'type="email"')}</div></section>
     <section class="ed-sec"><h3>2. Serviço e valores</h3><div class="form-grade">
-      <label class="campo"><span>Produto</span><select class="entrada" data-produto><option value="catalogo"${!premium ? " selected" : ""}>Catálogo digital</option><option value="premium"${premium ? " selected" : ""}>Site premium</option></select></label>
+      <label class="campo"><span>Produto</span><select class="entrada" data-produto><option value="catalogo"${!premium && !osdF ? " selected" : ""}>Catálogo digital</option><option value="premium"${premium ? " selected" : ""}>Site premium</option><option value="osdigital"${osdF ? " selected" : ""}>SM OSDigital</option></select></label>
       <label class="campo"><span>Plano</span><select class="entrada" data-plano>${PLANOS[d.produto].map(([val, n]) => { const atu = val === "199,90" ? "2" : "0"; return `<option value="${val}|x|${atu}"${d.valorMensal === val ? " selected" : ""}>${n}</option>`; }).join("")}</select></label>
-      ${campo("loja", "Nome do negócio / site")}${campo("siteEndereco", d.dominioProprio ? "Endereço do site" : "Endereço do site (ex.: loja.sitesm.com.br)")}
-      ${premium ? campo("valorCriacao", "Valor da criação (R$)") : ""}${campo("valorMensal", "Mensalidade (R$)")}
+      ${campo("loja", osdF ? "Nome da empresa" : "Nome do negócio / site")}${osdF ? "" : campo("siteEndereco", d.dominioProprio ? "Endereço do site" : "Endereço do site (ex.: loja.sitesm.com.br)")}
+      ${premium ? campo("valorCriacao", "Valor da criação (R$)") : osdF ? campo("valorImplantacao", "Implantação (R$)") : ""}${campo("valorMensal", "Mensalidade (R$)")}
       ${campo("valorCheio", "Valor cheio depois da promoção (R$, vazio = sem promoção)")}${campo("mesesPromo", "Meses do valor promocional", 'inputmode="numeric"')}
       ${campo("diaVencimento", "Dia do vencimento", 'inputmode="numeric"')}${campo("formaPagamento", "Forma de pagamento")}
-      ${campo("prazoEntrega", "Prazo de entrega (dias úteis)", 'inputmode="numeric"')}${campo("inicio", "Início previsto (opcional)")}
-      ${premium ? "" : campo("produtosIniciais", "Produtos cadastrados pelo Studio", 'inputmode="numeric"')}
-      ${campo("atualizacoesMes", "Atualizações incluídas por mês", 'inputmode="numeric"')}${campo("valorAvulsa", "Atualização avulsa (R$)")}
+      ${campo("prazoEntrega", osdF ? "Prazo da implantação (dias úteis)" : "Prazo de entrega (dias úteis)", 'inputmode="numeric"')}${campo("inicio", "Início previsto (opcional)")}
+      ${premium || osdF ? "" : campo("produtosIniciais", "Produtos cadastrados pelo Studio", 'inputmode="numeric"')}
+      ${osdF ? campo("tecIncluidos", "Técnicos incluídos no plano", 'inputmode="numeric"') + campo("tecTotal", "Técnicos da empresa", 'inputmode="numeric"') + campo("valorTecnico", "Técnico a mais por mês (R$)") : ""}
+      ${osdF ? "" : campo("atualizacoesMes", "Atualizações incluídas por mês", 'inputmode="numeric"')}${campo("valorAvulsa", osdF ? "Recurso sob medida: a partir de (R$)" : "Atualização avulsa (R$)")}
       ${campo("permanencia", "Permanência mínima (meses, 0 = sem)", 'inputmode="numeric"')}${(parseInt(d.permanencia, 10) || 0) > 0 ? campo("multaPermanencia", "Multa se sair antes (% das mensalidades que faltam)", 'inputmode="numeric"') : ""}
       ${campo("carencia", "Carência antes de suspender (dias)", 'inputmode="numeric"')}${campo("avisoPrevio", "Aviso prévio para encerrar (dias)", 'inputmode="numeric"')}
       ${campo("cidadeForo", "Foro (comarca)")}${campo("dataAssinatura", "Data da assinatura (vazio = hoje)")}
-      ${premium ? "" : `<label class="campo"><span>Entrega da loja</span><select class="entrada" data-d="entregaModo">${[["entregadores", "Entregadores (por bairro)"], ["correios", "Correios (por CEP)"], ["ambos", "Entregadores e Correios"], ["nenhuma", "Sem entrega (só retirada)"]].map(([v, n]) => `<option value="${v}"${d.entregaModo === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${premium || osdF ? "" : `<label class="campo"><span>Entrega da loja</span><select class="entrada" data-d="entregaModo">${[["entregadores", "Entregadores (por bairro)"], ["correios", "Correios (por CEP)"], ["ambos", "Entregadores e Correios"], ["nenhuma", "Sem entrega (só retirada)"]].map(([v, n]) => `<option value="${v}"${d.entregaModo === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       ${campo("funcExtras", "Funcionários além dos 3 incluídos", 'inputmode="numeric"')}${d.entregaModo === "entregadores" || d.entregaModo === "ambos" ? campo("entExtras", "Entregadores além dos 3 incluídos", 'inputmode="numeric"') : ""}`}</div>
-      <div class="chaves-c">${premium ? "" : chave("pagamentoOnline", "Pagamento online")}${chave("dominioProprio", "Domínio próprio")}${chave("chatIA", "Chat com IA")}${chave("testeGratis", "Teste grátis")}${chave("notaFiscal", "Nota fiscal")}${chave("testemunhas", "Linhas para 2 testemunhas")}</div>
+      <div class="chaves-c">${premium || osdF ? "" : chave("pagamentoOnline", "Pagamento online")}${osdF ? chave("personalizacao", "Personalização (logo e cores)") + chave("emailAuto", "E-mail automático") : chave("dominioProprio", "Domínio próprio") + chave("chatIA", "Chat com IA")}${chave("testeGratis", "Teste grátis")}${chave("notaFiscal", "Nota fiscal")}${chave("testemunhas", "Linhas para 2 testemunhas")}</div>
       ${d.pagamentoOnline && !premium ? `<div class="form-grade">${campo("provedorPagamento", "Plataforma de pagamento")}${campo("valorPagOnline", "Pagamento online por mês (R$)")}</div>` : ""}
-      ${d.dominioProprio ? `<div class="form-grade">${campo("dominio", "Domínio (ex.: minhaloja.com.br)")}${campo("valorDominio", "Valor a mais por mês (R$)")}</div>` : ""}
-      ${d.chatIA ? `<div class="form-grade">${campo("valorChat", "Chat: valor por mês (R$)")}${campo("limiteChat", "Chat: conversas por mês (opcional)")}</div>` : ""}
+      ${osdF && d.personalizacao ? `<div class="form-grade">${campo("valorPersonalizacao", "Personalização, parcela única (R$)")}</div>` : ""}
+      ${osdF && d.emailAuto ? `<div class="form-grade">${campo("valorEmail", "E-mail automático por mês (R$)")}${campo("emailGratisMeses", "Meses grátis do e-mail (0 = cobra desde o início)", 'inputmode="numeric"')}${campo("emailLimiteDia", "Limite de e-mails por dia", 'inputmode="numeric"')}</div>` : ""}
+      ${d.dominioProprio && !osdF ? `<div class="form-grade">${campo("dominio", "Domínio (ex.: minhaloja.com.br)")}${campo("valorDominio", "Valor a mais por mês (R$)")}</div>` : ""}
+      ${d.chatIA && !osdF ? `<div class="form-grade">${campo("valorChat", "Chat: valor por mês (R$)")}${campo("limiteChat", "Chat: conversas por mês (opcional)")}</div>` : ""}
       ${d.testeGratis ? `<div class="form-grade">${campo("diasTeste", "Dias de teste")}</div>` : ""}
-      <p class="total-mensal" data-total>Mensalidade total com adicionais: <b>R$ ${totalMensal(d).toFixed(2).replace(".", ",")}</b></p></section>
+      <p class="total-mensal" data-total>${linhaTotal(d)}</p></section>
     <section class="ed-sec"><h3>3. Cláusulas</h3><p class="resumo">Desligue o que não servir ou edite o texto só deste contrato.</p>
       <div class="lista-cl">${lista.map((cl) => { const cfg = atual.clausulas[cl.id] || {}; return `<div class="cl">
         <div class="cl-linha"><label class="chave-c"><input type="checkbox" data-liga="${cl.id}"${cfg.desligada ? "" : " checked"}><span>${esc(cl.titulo)}${cfg.texto != null ? ' <em>(editada)</em>' : ""}</span></label>
@@ -278,7 +299,7 @@ async function gemini(el, tarefa) {
   try {
     const idToken = await ctx.fb.a.currentUser.getIdToken();
     const d = atual.dados;
-    const dados = `Produto: ${d.produto === "premium" ? "Site premium" : "Catálogo digital"} · Mensalidade R$ ${d.valorMensal} · Permanência ${d.permanencia} meses · Cliente ${/\d{14}/.test(String(d.clienteDoc).replace(/\D/g, "")) ? "empresa (CNPJ)" : "pessoa física ou MEI (verificar)"}`;
+    const dados = `Produto: ${nomeProduto(d.produto)} · Mensalidade total ${reais(totalMensal(d))} · Permanência ${d.permanencia} meses · Cliente ${/\d{14}/.test(String(d.clienteDoc).replace(/\D/g, "")) ? "empresa (CNPJ)" : "pessoa física ou MEI (verificar)"}`;
     const r = await fetch(SCRIPT, { method: "POST", body: JSON.stringify({ acao: "contrato", idToken, tarefa, pedido, contrato: textoContrato(atual), dados }) });
     const j = await r.json(); if (!j.ok) throw new Error(j.erro || "erro");
     const t = String(j.texto || "");
@@ -336,6 +357,9 @@ function proximoVencimento(dia) {
 }
 async function cobrancaAsaas() {
   const d = atual.dados;
+  // O SM OSDigital cobra pelo próprio sistema (painel do Studio em os.sitesm.com.br/studio), que ajusta
+  // sozinho o valor quando muda a quantidade de técnicos ou acaba a isenção do e-mail.
+  if (ehOSD(d)) { ctx.toast("A cobrança do SM OSDigital é feita no painel do Studio: os.sitesm.com.br/studio"); return; }
   const j = janela("Cobrança no Asaas", `<p class="resumo" data-carregando>Conferindo o servidor…</p>`);
   let info;
   try { info = await chamarApi("/studio/asaas/info"); }
@@ -345,7 +369,7 @@ async function cobrancaAsaas() {
   const slug = String(d.loja || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const escolhida = (info.lojas.find((l) => l.id === sub) || info.lojas.find((l) => l.id === slug) || {}).id || "";
   const ja = atual.asaas && atual.asaas[info.ambiente];
-  const desc = `Mensalidade ${d.produto === "premium" ? "Site premium" : "Catálogo digital"} · ${d.loja || ""} · Studio Magalhães`.slice(0, 200);
+  const desc = `Mensalidade ${nomeProduto(d.produto)} · ${d.loja || ""} · Studio Magalhães`.slice(0, 200);
   const cmp = (k, nome, v, extra = "") => `<label class="campo"><span>${nome}</span><input class="entrada" data-a="${k}" value="${esc(v ?? "")}" ${extra}></label>`;
   $(".folha-corpo", j.el).innerHTML = `
     <p class="selo" data-s="${teste ? "producao" : "no-ar"}" style="display:inline-block;margin-bottom:10px">${teste ? "Ambiente de TESTE (sandbox): nada é cobrado de verdade" : "Conta REAL do Asaas: a cobrança vai para o cliente"}</p>
