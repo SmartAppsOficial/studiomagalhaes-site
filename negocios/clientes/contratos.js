@@ -10,9 +10,11 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const STATUS = { rascunho: "Rascunho", enviado: "Enviado ao cliente", assinado: "Assinado" };
 const PLANOS = {
-  catalogo: [["49,90", "Catálogo digital · R$ 49,90/mês"]],
-  premium: [["79,90", "Site premium · R$ 79,90/mês (sem atualizações)"], ["199,90", "Site premium · R$ 199,90/mês (2 atualizações)"]]
+  catalogo: [["49,90", "Catálogo digital · R$ 49,90/mês promocional (depois R$ 69,90)"]],
+  premium: [["79,90", "Site premium · R$ 79,90/mês promocional, sem atualizações (depois R$ 119,90)"], ["199,90", "Site premium · R$ 199,90/mês promocional, 2 atualizações (depois R$ 249,90)"]]
 };
+// Valor cheio de cada plano depois dos 12 meses do valor promocional de lançamento (decisão do Paulo, 29/11/2026).
+const CHEIO = { "49,90": "69,90", "79,90": "119,90", "199,90": "249,90" };
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const porExtenso = (d = new Date()) => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 const ord = (n) => n + "ª";
@@ -129,6 +131,7 @@ function novoContrato() {
     const premium = f && /premium/i.test((f.produto || "") + " " + (f.plano || ""));
     const dados = { ...CAMPOS_PADRAO, produto: premium ? "premium" : "catalogo" };
     if (premium) { dados.valorMensal = /199/.test(f.plano) ? "199,90" : "79,90"; dados.atualizacoesMes = /199/.test(f.plano) ? "2" : "0"; dados.permanencia = "0"; }
+    dados.valorCheio = CHEIO[dados.valorMensal] || "";
     if (f) {
       // o painel "$ Valores" do app de modelos grava adicionais, criação, pagamento e modo de entrega
       const ad = (Array.isArray(f.adicionais) ? f.adicionais : []).join(" ");
@@ -194,8 +197,8 @@ function abrirEditor(c) {
   el.addEventListener("change", (e) => {
     const t = e.target;
     if (t.dataset.liga) { (atual.clausulas[t.dataset.liga] ||= {}).desligada = !t.checked; renderPrevia(el); }
-    if (t.dataset.plano) { const [val, , atu] = t.value.split("|"); atual.dados.valorMensal = val; atual.dados.atualizacoesMes = atu; renderForm(el); renderPrevia(el); }
-    if (t.dataset.produto) { atual.dados.produto = t.value; if (t.value === "premium") { atual.dados.permanencia = "0"; atual.dados.valorMensal = "79,90"; } else { atual.dados.permanencia = "6"; atual.dados.valorMensal = "49,90"; atual.dados.atualizacoesMes = "0"; } renderForm(el); renderPrevia(el); }
+    if (t.dataset.plano) { const [val, , atu] = t.value.split("|"); atual.dados.valorMensal = val; atual.dados.valorCheio = CHEIO[val] || ""; atual.dados.atualizacoesMes = atu; renderForm(el); renderPrevia(el); }
+    if (t.dataset.produto) { atual.dados.produto = t.value; if (t.value === "premium") { atual.dados.permanencia = "0"; atual.dados.valorMensal = "79,90"; } else { atual.dados.permanencia = "6"; atual.dados.valorMensal = "49,90"; atual.dados.atualizacoesMes = "0"; } atual.dados.valorCheio = CHEIO[atual.dados.valorMensal] || ""; renderForm(el); renderPrevia(el); }
   });
   el.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
@@ -231,6 +234,7 @@ function renderForm(el) {
       <label class="campo"><span>Plano</span><select class="entrada" data-plano>${PLANOS[d.produto].map(([val, n]) => { const atu = val === "199,90" ? "2" : "0"; return `<option value="${val}|x|${atu}"${d.valorMensal === val ? " selected" : ""}>${n}</option>`; }).join("")}</select></label>
       ${campo("loja", "Nome do negócio / site")}${campo("siteEndereco", d.dominioProprio ? "Endereço do site" : "Endereço do site (ex.: loja.sitesm.com.br)")}
       ${premium ? campo("valorCriacao", "Valor da criação (R$)") : ""}${campo("valorMensal", "Mensalidade (R$)")}
+      ${campo("valorCheio", "Valor cheio depois da promoção (R$, vazio = sem promoção)")}${campo("mesesPromo", "Meses do valor promocional", 'inputmode="numeric"')}
       ${campo("diaVencimento", "Dia do vencimento", 'inputmode="numeric"')}${campo("formaPagamento", "Forma de pagamento")}
       ${campo("prazoEntrega", "Prazo de entrega (dias úteis)", 'inputmode="numeric"')}${campo("inicio", "Início previsto (opcional)")}
       ${premium ? "" : campo("produtosIniciais", "Produtos cadastrados pelo Studio", 'inputmode="numeric"')}

@@ -97,7 +97,7 @@
     ['#991b1b', '#eab308'], ['#0e7490', '#38bdf8'], ['#be185d', '#f9a8d4'], ['#3f6212', '#d9f99d'], ['#4338ca', '#a5b4fc'],
     ['#b45309', '#fde047'], ['#1e293b', '#10b981'], ['#9d174d', '#fbbf24'], ['#047857', '#6ee7b7'], ['#581c87', '#e879f9']
   ];
-  const PLANOS = ['Catálogo digital · R$ 49,90/mês', 'Site premium · R$ 79,90/mês', 'Site premium · R$ 199,90/mês (2 atualizações)', 'Outro (anotar nas observações)'];
+  const PLANOS = ['Catálogo digital · R$ 49,90/mês promocional (12 meses)', 'Site premium · R$ 79,90/mês promocional (12 meses)', 'Site premium · R$ 199,90/mês promocional (12 meses, 2 atualizações)', 'Outro (anotar nas observações)'];
 
   /* ---------- Cores ---------- */
   const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -439,7 +439,7 @@
   /* ---------- Painel dinâmico de valores, adicionais e fechamento ---------- */
   const PLANOS_DET = [
     {
-      id: 'catalogo', tag: 'Mais escolhido', nome: 'Catálogo digital', mensal: 49.9, criacao: 0,
+      id: 'catalogo', tag: 'Mais escolhido', nome: 'Catálogo digital', mensal: 49.9, cheio: 69.9, criacao: 0,
       resumo: 'Criação grátis · permanência mínima de 6 meses.',
       inclusos: [
         'Site personalizado com nome, logo, cores, fonte e animação 3D escolhidos',
@@ -450,7 +450,7 @@
       ]
     },
     {
-      id: 'premium-base', tag: 'Site completo', nome: 'Site premium', mensal: 79.9, criacao: 490,
+      id: 'premium-base', tag: 'Site completo', nome: 'Site premium', mensal: 79.9, cheio: 119.9, criacao: 490,
       resumo: 'Criação a partir de R$ 490 · atualizações avulsas à parte.',
       inclusos: [
         'Site completo multi-páginas personalizado com animações 3D do ramo',
@@ -460,7 +460,7 @@
       ]
     },
     {
-      id: 'premium-2at', tag: 'Completo + manutenção', nome: 'Site premium + 2 atualizações/mês', mensal: 199.9, criacao: 490,
+      id: 'premium-2at', tag: 'Completo + manutenção', nome: 'Site premium + 2 atualizações/mês', mensal: 199.9, cheio: 249.9, criacao: 490,
       resumo: 'Criação a partir de R$ 490 · 2 atualizações mensais incluídas.',
       inclusos: [
         'Tudo do Site premium multi-páginas personalizado',
@@ -484,7 +484,7 @@
   const nomeProv = id => id === 'infinitepay' ? 'InfinitePay' : id === 'mercadopago' ? 'Mercado Pago' : 'Mercado Pago ou InfinitePay';
   function calcProposta() {
     const p = PLANOS_DET.find(x => x.id === prop.planoId) || PLANOS_DET[0];
-    const linhas = [[p.nome, R(p.mensal) + '/mês']];
+    const linhas = [[p.nome + ' (valor promocional, 12 meses)', R(p.mensal) + '/mês']];
     let mensal = p.mensal;
     const extrasTxt = [];
     if (prop.pagOnline) {
@@ -500,7 +500,7 @@
     if (prop.chatIA) { mensal += 100; linhas.push(['Chat com IA (a partir de)', '+ R$ 100,00/mês']); extrasTxt.push('Chat IA (+R$ 100)'); }
     if (prop.correios) { linhas.push(['Cálculo de frete Correios / Melhor Envio', 'Incluso (R$ 0)']); extrasTxt.push('Frete Correios (incluso)'); }
     mensal = Math.round(mensal * 100) / 100;
-    const planoLinha = `${p.nome} (${R(p.mensal)}/mês)${extrasTxt.length ? ' + ' + extrasTxt.join(' + ') : ''} = ${R(mensal)}/mês${p.criacao ? ` · Criação ${R(p.criacao)}` : ' · Criação grátis'}`;
+    const planoLinha = `${p.nome} (${R(p.mensal)}/mês promocional nos 12 primeiros meses; depois ${R(p.cheio)}/mês)${extrasTxt.length ? ' + ' + extrasTxt.join(' + ') : ''} = ${R(mensal)}/mês${p.criacao ? ` · Criação ${R(p.criacao)}` : ' · Criação grátis'}`;
     return { p, mensal, criacao: p.criacao, linhas, extrasTxt, planoLinha };
   }
   function gerarLinkAmostra() {
@@ -558,6 +558,7 @@
         <div class="est-plano-lista">${PLANOS_DET.map(pl => `<button type="button" class="est-plano-card" data-plano-id="${pl.id}" aria-pressed="${prop.planoId === pl.id}">
           <span class="est-plano-tag">${pl.tag}</span>
           <div class="est-plano-cab"><b>${pl.nome}</b><span class="est-plano-preco">${R(pl.mensal)}/mês</span></div>
+          <small style="display:block;margin:2px 0 4px;color:#b07a10;font-weight:700">Valor promocional de lançamento nos 12 primeiros meses · depois ${R(pl.cheio)}/mês</small>
           <small>${pl.resumo}</small></button>`).join('')}</div>
         <ul class="est-inclusos">${c.p.inclusos.map(x => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
       </section>

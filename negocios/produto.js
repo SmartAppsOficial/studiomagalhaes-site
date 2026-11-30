@@ -162,7 +162,7 @@
   function documento() {
     const s = (v, max) => ({ stringValue: String(v || "").slice(0, max) });
     const cidade = valor("cidade"), msg = valor("mensagem");
-    const sobre = "Quero o " + P.nome + " (a partir de R$ 49,90/mês). Ramo: " + valor("ramo") + "." +
+    const sobre = "Quero o " + P.nome + " (valor promocional de lançamento: a partir de R$ 49,90/mês nos 12 primeiros meses). Ramo: " + valor("ramo") + "." +
       (cidade ? " Cidade: " + cidade + "." : "") + (msg ? " " + msg : "");
     const origemCampos = { pagina: s(P.id, 30) };
     Object.keys(origem).forEach((k) => { origemCampos[k] = s(origem[k], 120); });

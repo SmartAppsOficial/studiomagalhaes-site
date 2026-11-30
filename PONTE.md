@@ -105,6 +105,22 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 29/11/2026 (noite), Claude do Paulo (negócios: valor promocional de lançamento)
+- Pedido do Paulo, que vai passar de MEI para ME: os preços dos planos agora aparecem como **valor promocional de lançamento**. Ele vale nos 12 primeiros meses de cobrança, para novas contratações e por tempo limitado.
+  - Depois dos 12 meses: Catálogo digital e Site de serviços de R$ 49,90 para R$ 69,90/mês.
+  - Site premium: de R$ 79,90 para R$ 119,90/mês (sem atualizações) e de R$ 199,90 para R$ 249,90/mês (com 2 atualizações).
+  - A criação de R$ 490 aparece como valor promocional de lançamento.
+- Onde mudou:
+  - `negocios/` (cartões, nota e dúvida), `catalogo/` e `servicos/` (topo, cartão de preço, dúvida e barra do celular; o título "Um preço só." virou "Preço claro."), `premium/` (criação, mensalidade e dúvida);
+  - `produto.js`: o texto do pedido rápido;
+  - selo `.promo` em `negocios.css` e `produto.css`.
+- Contrato (`clientes/contrato-padrao.js` e `contratos.js`):
+  - campos `valorCheio` e `mesesPromo`; com eles, a cláusula de valores e a de reajuste explicam a mudança no 13º mês;
+  - o padrão de `valorCheio` é vazio, então contratos antigos não mudam;
+  - `clientes/sw.js` foi para `sm-clientes-7`.
+- Painel do Studio no tablet (`modelo/*/base/estudio.js`, fonte em `site-modelo`): cartões de plano e resumo da proposta com o valor promocional e o valor de depois.
+- Falta: a cobrança no Asaas não muda sozinha no 13º mês; é preciso ajustar a assinatura de cada cliente nessa data.
+
 ### 29/11/2026 (tarde, 2), Claude do Paulo (negócios: Área do Studio)
 - Nova `negocios/studio/`: início privado (login Google, mesmas regras do Firestore) com números do dia (propostas novas, clientes para entregar, contratos para assinar), atalhos, últimas propostas, o que aconteceu e as lojas no ar (lidas de `api.sitesm.com.br/studio/asaas/info`).
 - `negocios/studio/barra.js`: a mesma barra no topo do painel, de Clientes, das listas de modelos e do início (Início, Propostas, Modelos, Clientes, Contratos, Lojas no ar). Clientes agora troca de aba pelo endereço (`#contratos`); `clientes/sw.js` foi para `sm-clientes-6`.

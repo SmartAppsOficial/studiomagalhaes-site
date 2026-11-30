@@ -10,6 +10,10 @@ const real = (n) => "R$ " + n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})
 const dinheiro = (x) => (String(x ?? "").trim() ? real(num(x)) : "R$ [VALOR]");
 const plano = (d) => (d.produto === "catalogo" ? "Catálogo digital" : "Site premium");
 const usaEntregadores = (d) => d.entregaModo === "entregadores" || d.entregaModo === "ambos";
+/** Há valor promocional de lançamento? (valor cheio preenchido e maior que a mensalidade) */
+export const temPromo = (d) => num(d.valorCheio) > num(d.valorMensal) && (parseInt(d.mesesPromo, 10) || 0) > 0;
+/** Mensalidade total depois da promoção (valor cheio + adicionais). */
+export function totalMensalCheio(d) { return Math.round((totalMensal(d) - num(d.valorMensal) + num(d.valorCheio)) * 100) / 100; }
 const usaCorreios = (d) => d.entregaModo === "correios" || d.entregaModo === "ambos";
 
 /** Mensalidade total = plano + adicionais. */
@@ -27,6 +31,7 @@ export const CAMPOS_PADRAO = {
   produto: "catalogo",
   loja: "", siteEndereco: "",
   valorCriacao: "490,00", valorMensal: "49,90", diaVencimento: "10", formaPagamento: "Pix",
+  valorCheio: "", mesesPromo: "12",
   inicio: "", prazoEntrega: "15", atualizacoesMes: "0", valorAvulsa: "89,90",
   produtosIniciais: "20", permanencia: "6", multaPermanencia: "20",
   funcIncluidos: "3", entIncluidos: "3", funcExtras: "0", entExtras: "0", valorExtra: "10,00",
@@ -75,7 +80,10 @@ export const CLAUSULAS = [
       let n = 1;
       if (d.produto === "premium") l.push(`${n++}. Pela criação do site, a CONTRATANTE pagará ${dinheiro(d.valorCriacao)}, em parcela única, ${d.testeGratis ? "ao fim do período de teste, se decidir continuar" : "na entrega do site"}, salvo outra forma combinada por escrito.`);
       else l.push(`${n++}. O serviço "Catálogo digital" não tem taxa de criação.`);
-      l.push(`${n++}. Pela hospedagem, manutenção e uso do sistema (plano "${plano(d)}"), a mensalidade é de ${dinheiro(d.valorMensal)}.`);
+      if (temPromo(d)) {
+        const m = parseInt(d.mesesPromo, 10);
+        l.push(`${n++}. Pela hospedagem, manutenção e uso do sistema (plano "${plano(d)}"), a mensalidade é de ${dinheiro(d.valorMensal)} nos ${m} (${m === 12 ? "doze" : m}) primeiros meses de cobrança, valor promocional de lançamento. A partir do ${m + 1}º mês de cobrança, a mensalidade do plano passa a ser de ${dinheiro(d.valorCheio)}.`);
+      } else l.push(`${n++}. Pela hospedagem, manutenção e uso do sistema (plano "${plano(d)}"), a mensalidade é de ${dinheiro(d.valorMensal)}.`);
       const extras = [];
       if (d.pagamentoOnline) extras.push(`pagamento online no site: ${dinheiro(d.valorPagOnline)} por mês`);
       if (d.dominioProprio) extras.push(`domínio próprio (${v(d.dominio, "[DOMÍNIO]")}): ${dinheiro(d.valorDominio)} por mês, já incluída a renovação anual do domínio enquanto este contrato estiver em vigor`);
@@ -84,7 +92,9 @@ export const CLAUSULAS = [
       if (ex) extras.push(`${ex} entregador(es) além dos incluídos: ${dinheiro(d.valorExtra)} por mês cada`);
       if (d.chatIA) extras.push(`atendimento com inteligência artificial (chat): ${dinheiro(d.valorChat)} por mês${d.limiteChat ? `, com limite de ${d.limiteChat} conversas por mês; acima disso, a CONTRATADA apresentará o valor da faixa seguinte antes de cobrar` : ""}`);
       if (extras.length) l.push(`${n++}. Somam-se à mensalidade os seguintes adicionais contratados:\n${extras.map((e, i) => `   ${String.fromCharCode(97 + i)}) ${e};`).join("\n")}`);
-      l.push(`${n++}. A mensalidade total, com os adicionais, é de ${real(totalMensal(d))}, com vencimento todo dia ${v(d.diaVencimento, "[DIA]")}.`);
+      l.push(temPromo(d)
+        ? `${n++}. A mensalidade total, com os adicionais, é de ${real(totalMensal(d))} nos ${parseInt(d.mesesPromo, 10)} primeiros meses de cobrança e de ${real(totalMensalCheio(d))} a partir de então, com vencimento todo dia ${v(d.diaVencimento, "[DIA]")}.`
+        : `${n++}. A mensalidade total, com os adicionais, é de ${real(totalMensal(d))}, com vencimento todo dia ${v(d.diaVencimento, "[DIA]")}.`);
       l.push(`${n++}. Cada funcionário ou entregador além dos incluídos no plano, e cada adicional contratado depois, soma o valor correspondente à mensalidade a partir do mês seguinte ao pedido.`);
       l.push(`Parágrafo único. A primeira mensalidade vence ${d.testeGratis ? "no primeiro vencimento após o fim do período de teste" : "no primeiro vencimento após a entrega do site"}${d.inicio ? `, prevista para ${d.inicio}` : ""}.`);
       return l.join("\n");
@@ -100,7 +110,9 @@ export const CLAUSULAS = [
   },
   {
     id: "reajuste", titulo: "Reajuste", fixa: true,
-    texto: () => `Os valores deste contrato serão reajustados a cada 12 (doze) meses, contados do início da cobrança, pela variação acumulada do IPCA (IBGE) no período. Se a variação for negativa, os valores permanecem os mesmos.`
+    texto: (d) => temPromo(d)
+      ? `Terminado o período do valor promocional de lançamento, a mensalidade do plano passa ao valor previsto na cláusula de valores, e essa mudança substitui o primeiro reajuste. Depois disso, os valores deste contrato serão reajustados a cada 12 (doze) meses pela variação acumulada do IPCA (IBGE) no período. Se a variação for negativa, os valores permanecem os mesmos.`
+      : `Os valores deste contrato serão reajustados a cada 12 (doze) meses, contados do início da cobrança, pela variação acumulada do IPCA (IBGE) no período. Se a variação for negativa, os valores permanecem os mesmos.`
   },
   {
     id: "atualizacoes", titulo: "Atualizações e alterações", fixa: true,
