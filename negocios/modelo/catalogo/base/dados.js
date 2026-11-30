@@ -137,10 +137,66 @@ window.Catalogo = (() => {
   const categoria = id => dados.categorias.find(c => c.id === id);
 
   /** Preço de um item do carrinho: base + opções; no meio a meio vale o sabor mais caro. */
+  /** Calcula promoção vigente (sem prazo, com data/hora, e faixas por quantidade/atacado). */
+  function parseDataHora(s) {
+    if (!s) return null;
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtPrazoPromo(fim, agora) {
+    if (!fim) return '';
+    const diff = fim.getTime() - agora.getTime();
+    if (diff <= 0) return '';
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `Termina em ${Math.max(1, mins)}min`;
+    if (mins < 1440) {
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return `Termina em ${h}h${m ? ` ${m}min` : ''}`;
+    }
+    const dd = String(fim.getDate()).padStart(2, '0'), mm = String(fim.getMonth() + 1).padStart(2, '0');
+    const hh = String(fim.getHours()).padStart(2, '0'), mn = String(fim.getMinutes()).padStart(2, '0');
+    return (hh === '23' && mn === '59') ? `Até ${dd}/${mm}` : `Até ${dd}/${mm} ${hh}h${mn !== '00' ? mn : ''}`;
+  }
+  function promoInfo(p, qtd = 1, agora = new Date()) {
+    const orig = +p?.preco || 0;
+    const pr = p && p.promo;
+    const vazio = { ativa: false, status: 'inativa', original: orig, unitario: orig, economizouUnit: 0, pctOff: 0, emPromoUnit: false, faixaAtiva: null, proximaFaixa: null, faixas: [], semTempo: true, inicio: null, fim: null, prazoTxt: '', etiqueta: '' };
+    if (!pr || !pr.ativa) return vazio;
+    const semTempo = pr.semTempo !== false && !pr.inicio && !pr.fim;
+    const ini = !semTempo ? parseDataHora(pr.inicio) : null;
+    const fim = !semTempo ? parseDataHora(pr.fim) : null;
+    if (ini && agora < ini) return { ...vazio, status: 'agendada', semTempo: false, inicio: ini, fim };
+    if (fim && agora > fim) return { ...vazio, status: 'expirada', semTempo: false, inicio: ini, fim };
+    let unit = orig;
+    let emPromoUnit = false;
+    const pPromo = +pr.preco || 0;
+    if (pPromo > 0 && (orig <= 0 || pPromo < orig)) { unit = pPromo; emPromoUnit = true; }
+    const faixas = (Array.isArray(pr.faixas) ? pr.faixas : [])
+      .map(f => ({ qtd: Math.max(2, parseInt(f.qtd, 10) || 0), preco: +f.preco || 0, rotulo: String(f.rotulo || '').trim() }))
+      .filter(f => f.qtd >= 2 && f.preco > 0 && (orig <= 0 || f.preco < orig))
+      .sort((a, b) => a.qtd - b.qtd);
+    let faixaAtiva = null;
+    for (const f of faixas) {
+      if (qtd >= f.qtd && f.preco < unit) { unit = f.preco; faixaAtiva = f; }
+    }
+    const proximaFaixa = faixas.find(f => f.qtd > qtd && f.preco < unit) || null;
+    const economizouUnit = orig > unit ? Math.round((orig - unit) * 100) / 100 : 0;
+    const pctOff = orig > 0 && economizouUnit > 0 ? Math.round((economizouUnit / orig) * 100) : 0;
+    const temBeneficio = emPromoUnit || faixas.length > 0;
+    return {
+      ativa: temBeneficio, status: temBeneficio ? 'ativa' : 'inativa',
+      original: orig, unitario: unit, economizouUnit, pctOff, emPromoUnit,
+      faixaAtiva, proximaFaixa, faixas, semTempo, inicio: ini, fim,
+      prazoTxt: !semTempo && fim ? fmtPrazoPromo(fim, agora) : '',
+      etiqueta: String(pr.etiqueta || '').trim()
+    };
+  }
+
   function precoItem(item) {
     const p = produto(item.produto); if (!p) return 0;
-    let base = p.preco;
-    if (item.meio) { const outro = produto(item.meio); if (outro) base = Math.max(base, outro.preco); }
+    const q = Math.max(1, +item.qtd || 1);
+    let base = promoInfo(p, q).unitario;
+    if (item.meio) { const outro = produto(item.meio); if (outro) base = Math.max(base, promoInfo(outro, q).unitario); }
     let extra = 0;
     for (const [gid, escolhas] of Object.entries(item.escolhas || {})) {
       const g = grupo(gid); if (!g) continue;
@@ -168,7 +224,7 @@ window.Catalogo = (() => {
     return out;
   }
   const precoMinimo = p => {
-    let v = p.preco;
+    let v = promoInfo(p, 1).unitario;
     for (const gid of p.grupos || []) { const g = grupo(gid); if (g && g.tipo === 'um' && g.obrig) v += Math.min(...g.itens.map(i => +i.preco || 0)); }
     return v;
   };
@@ -269,7 +325,7 @@ window.Catalogo = (() => {
     LOJA, FONTES: FONTES_CAT, modoAmostra, linkParamAmostra, get dados() { return dados }, salvar, restaurar,
     get visual() { return visual(); }, get textos() { return textos(); }, definirVisual, limparVisual, aplicarAmostra, ajustado, aplicarPartida,
     clientes, guardarCliente, abrirCliente, apagarCliente, configAtual, aplicarConfig, codificar, decodificar,
-    situacao, DIAS, hora, produto, grupo, categoria, precoItem, detalhes, precoMinimo,
+    situacao, DIAS, hora, produto, grupo, categoria, promoInfo, precoItem, detalhes, precoMinimo,
     pedidos, salvarPedidos, registrarPedido,
     dinheiro, esc, novoId, copia,
     aoMudar: f => ouvintes.push(f)

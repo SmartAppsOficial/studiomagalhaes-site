@@ -282,6 +282,26 @@ body[data-grade="compacto"] .prod-mais { width: 28px; height: 28px; border-radiu
 .op-cor { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.18); flex: none; display: inline-block; }
 .op-preco { color: var(--suave); font-weight: 700; font-size: .9rem; }
 .etiqueta-unica { display: inline-block; align-self: flex-start; background: var(--p); color: var(--p-ink); font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; margin-bottom: 2px; }
+/* Promoções (sem prazo, com tempo específico, por quantidade e atacado) */
+.promo-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 3px; }
+.tag-promo, .tag-prazo, .tag-atacado { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; line-height: 1.15; }
+.tag-promo { background: #dc2626; color: #fff; }
+.tag-prazo { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; text-transform: none; }
+.tag-atacado { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; text-transform: none; }
+.preco-de { text-decoration: line-through; color: var(--suave); font-weight: 600; font-size: .82rem; margin-right: 6px; }
+.promo-atacado-mini { display: inline-block; margin-top: 4px; font-size: .74rem; font-weight: 700; color: #075985; background: #e0f2fe; padding: 2px 7px; border-radius: 6px; align-self: flex-start; }
+.promo-box { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in oklab, var(--p) 6%, var(--cartao)); border: 1.5px solid color-mix(in oklab, var(--p) 24%, var(--linha)); display: grid; gap: 8px; }
+.promo-box-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.promo-box-cab b { font-size: .92rem; color: var(--tinta); }
+.promo-faixas { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+.promo-faixa { border: 1.5px solid var(--linha); background: var(--cartao); border-radius: 11px; padding: 9px 10px; text-align: left; display: grid; gap: 2px; cursor: pointer; transition: all .15s; }
+.promo-faixa:hover { border-color: var(--p); }
+.promo-faixa[aria-pressed="true"] { border-color: var(--p); background: color-mix(in oklab, var(--p) 12%, var(--cartao)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--p) 22%, transparent); }
+.promo-faixa small { font-size: .72rem; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+.promo-faixa b { font-size: .96rem; color: var(--p); }
+.promo-faixa span { font-size: .72rem; color: #166534; font-weight: 700; }
+.car-econ { font-size: .78rem; font-weight: 700; color: #166534; margin-top: 2px; }
+.car-dica-atac { font-size: .76rem; font-weight: 700; color: #075985; background: #e0f2fe; border-radius: 8px; padding: 4px 8px; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; }
 .medidas-box { margin-top: 14px; border: 1px solid var(--linha); border-radius: 14px; background: var(--cartao); overflow: hidden; }
 .medidas-box summary { padding: 11px 14px; font-weight: 700; font-size: .9rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; list-style: none; color: var(--tinta); }
 .medidas-box summary::-webkit-details-marker { display: none; }

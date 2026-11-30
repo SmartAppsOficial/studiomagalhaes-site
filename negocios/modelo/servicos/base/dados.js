@@ -133,14 +133,54 @@ window.Servicos = (() => {
     const h = Math.floor(n / 60), r = n % 60;
     return r ? `${h}h ${r}min` : `${h}h`;
   };
+  function parseDataHora(s) { if (!s) return null; const d = new Date(s); return isNaN(d.getTime()) ? null : d; }
+  function fmtPrazoPromo(fim, agora) {
+    if (!fim) return '';
+    const diff = fim.getTime() - agora.getTime();
+    if (diff <= 0) return '';
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `Termina em ${Math.max(1, mins)}min`;
+    if (mins < 1440) { const h = Math.floor(mins / 60), m = mins % 60; return `Termina em ${h}h${m ? ` ${m}min` : ''}`; }
+    const dd = String(fim.getDate()).padStart(2, '0'), mm = String(fim.getMonth() + 1).padStart(2, '0');
+    const hh = String(fim.getHours()).padStart(2, '0'), mn = String(fim.getMinutes()).padStart(2, '0');
+    return (hh === '23' && mn === '59') ? `Até ${dd}/${mm}` : `Até ${dd}/${mm} ${hh}h${mn !== '00' ? mn : ''}`;
+  }
+  function promoInfo(s, qtd = 1, agora = new Date()) {
+    const orig = s && s.precoTipo !== 'orcamento' ? (+s.preco || 0) : 0;
+    const pr = s && s.promo;
+    const vazio = { ativa: false, status: 'inativa', original: orig, unitario: orig, economizouUnit: 0, pctOff: 0, emPromoUnit: false, faixaAtiva: null, proximaFaixa: null, faixas: [], semTempo: true, inicio: null, fim: null, prazoTxt: '', etiqueta: '' };
+    if (!pr || !pr.ativa || !orig) return vazio;
+    const semTempo = pr.semTempo !== false && !pr.inicio && !pr.fim;
+    const ini = !semTempo ? parseDataHora(pr.inicio) : null;
+    const fim = !semTempo ? parseDataHora(pr.fim) : null;
+    if (ini && agora < ini) return { ...vazio, status: 'agendada', semTempo: false, inicio: ini, fim };
+    if (fim && agora > fim) return { ...vazio, status: 'expirada', semTempo: false, inicio: ini, fim };
+    let unit = orig, emPromoUnit = false;
+    const pPromo = +pr.preco || 0;
+    if (pPromo > 0 && pPromo < orig) { unit = pPromo; emPromoUnit = true; }
+    const faixas = (Array.isArray(pr.faixas) ? pr.faixas : [])
+      .map(f => ({ qtd: Math.max(2, parseInt(f.qtd, 10) || 0), preco: +f.preco || 0, rotulo: String(f.rotulo || '').trim() }))
+      .filter(f => f.qtd >= 2 && f.preco > 0 && f.preco < orig)
+      .sort((a, b) => a.qtd - b.qtd);
+    let faixaAtiva = null;
+    for (const f of faixas) { if (qtd >= f.qtd && f.preco < unit) { unit = f.preco; faixaAtiva = f; } }
+    const proximaFaixa = faixas.find(f => f.qtd > qtd && f.preco < unit) || null;
+    const economizouUnit = orig > unit ? Math.round((orig - unit) * 100) / 100 : 0;
+    const pctOff = orig > 0 && economizouUnit > 0 ? Math.round((economizouUnit / orig) * 100) : 0;
+    const temBeneficio = emPromoUnit || faixas.length > 0;
+    return { ativa: temBeneficio, status: temBeneficio ? 'ativa' : 'inativa', original: orig, unitario: unit, economizouUnit, pctOff, emPromoUnit, faixaAtiva, proximaFaixa, faixas, semTempo, inicio: ini, fim, prazoTxt: !semTempo && fim ? fmtPrazoPromo(fim, agora) : '', etiqueta: String(pr.etiqueta || '').trim() };
+  }
   const precoTxt = s => {
     if (!s || s.precoTipo === 'orcamento' || !(+s.preco > 0)) return 'Sob orçamento';
-    if (s.precoTipo === 'apartir') return `<small>a partir de</small>${dinheiro(s.preco)}`;
-    return dinheiro(s.preco);
+    const pi = promoInfo(s, 1);
+    const de = pi.emPromoUnit && pi.original > pi.unitario ? `<span class="preco-de">${dinheiro(pi.original)}</span>` : '';
+    if (s.precoTipo === 'apartir') return `${de}<small>a partir de</small>${dinheiro(pi.unitario)}`;
+    return `${de}${dinheiro(pi.unitario)}`;
   };
-  const precoPlanoTxt = s => {
+  const precoPlanoTxt = (s, qtd = 1) => {
     if (!s || s.precoTipo === 'orcamento' || !(+s.preco > 0)) return 'Sob orçamento';
-    return (s.precoTipo === 'apartir' ? 'a partir de ' : '') + dinheiro(s.preco);
+    const pi = promoInfo(s, qtd);
+    return (s.precoTipo === 'apartir' ? 'a partir de ' : '') + dinheiro(pi.unitario);
   };
 
   function salvar() {
@@ -226,7 +266,7 @@ window.Servicos = (() => {
     get dados() { return dados; }, salvar, restaurar,
     get visual() { return visual(); }, get textos() { return textos(); }, definirVisual, limparVisual, aplicarAmostra, ajustado,
     clientes, guardarCliente, abrirCliente, apagarCliente, configAtual, aplicarConfig, codificar, decodificar,
-    situacao, DIAS, hora, servico, categoria, duracaoTxt, precoTxt, precoPlanoTxt,
+    situacao, DIAS, hora, servico, categoria, duracaoTxt, promoInfo, precoTxt, precoPlanoTxt,
     solicitacoes, salvarSolicitacoes, registrarSolicitacao,
     dinheiro, esc, novoId, copia,
     aoMudar: f => ouvintes.push(f)

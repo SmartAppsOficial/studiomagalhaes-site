@@ -105,6 +105,15 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 30/11/2026, Claude do Paulo (modelos: promoções e tela do produto)
+- `negocios/modelo/` publicado a partir do `site-modelo`, com `publicar.js` (sw `sm-modelo-58c039dc51`).
+- Promoções no Catálogo e nos Serviços, feitas pelo Gemini: oferta sem prazo, com prazo e por quantidade/atacado. Os exemplos estão em roupas, bebidas e barbearia.
+- Tela do produto na Área da loja, mais simples:
+  - promoção em 3 botões, com prévia do preço;
+  - "Até quando?": até desligar, por horas ou até um dia e hora;
+  - no Catálogo: opções editáveis dentro do produto, "copiar as opções de outro produto" e aviso de opção compartilhada com "separar só para este produto";
+  - nos Serviços: botão Duplicar.
+
 ### 29/11/2026 (noite, 2), Claude do Paulo (contrato: atualizações não cumulativas)
 - Cláusula de atualizações (`clientes/contrato-padrao.js`): agora diz que as atualizações mensais são "não cumulativas", não passam para os meses seguintes e não geram desconto, crédito ou reembolso. O texto é do Gemini, levado para cima da versão com o valor promocional (PR #26).
 - `clientes/sw.js` foi para `sm-clientes-8`.

@@ -343,10 +343,15 @@
     const html = cats.map(c => {
       const ps = ds.produtos.filter(p => p.cat === c.id && (!b || (p.nome + ' ' + p.desc).toLowerCase().includes(b)));
       if (!ps.length) return b ? '' : `<div class="grupo-cat">${esc(c.nome)}</div><p class="vazio" style="padding:12px">Nenhum produto nesta categoria.</p>`;
-      return `<div class="grupo-cat">${esc(c.nome)} · ${ps.length}</div><div class="linhas">${ps.map(p => `
+      return `<div class="grupo-cat">${esc(c.nome)} · ${ps.length}</div><div class="linhas">${ps.map(p => {
+        const pi = C.promoInfo(p, 1);
+        const badgeP = pi.ativa
+          ? (pi.emPromoUnit ? ` · <b style="color:#dc2626">PROMO ${R(pi.unitario)}</b>${pi.prazoTxt ? ` (${esc(pi.prazoTxt)})` : ''}` : '') + (pi.faixas.length ? ` · <b style="color:#075985">ATACADO ${pi.faixas[0].qtd}+ un.</b>` : '')
+          : (p.promo && p.promo.ativa && pi.status === 'expirada' ? ' · <span style="color:#b45309">promo expirada</span>' : p.promo && p.promo.ativa && pi.status === 'agendada' ? ' · <span style="color:#1d4ed8">promo agendada</span>' : '');
+        return `
         <div class="linha-prod${p.pausado ? ' apagado' : ''}">
           ${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<span class="sem-foto">${ic('imagem')}</span>`}
-          <div style="min-width:0"><b>${esc(p.nome)}</b><small>${R(p.preco)}${p.pausado ? ' · escondido do site' : ''}</small></div>
+          <div style="min-width:0"><b>${esc(p.nome)}</b><small>${R(p.preco)}${badgeP}${p.pausado ? ' · escondido do site' : ''}</small></div>
           <div class="acoes">
             ${pode('esgotado') || pode('produtos') ? `<button type="button" class="tog tog-esgotado" data-tog="esgotado" data-id="${p.id}" aria-pressed="${!!p.esgotado}">${p.esgotado ? 'Esgotado' : 'Disponível'}</button>` : ''}
             ${pode('produtos') ? `<button type="button" class="tog tog-destaque" data-tog="destaque" data-id="${p.id}" aria-pressed="${!!p.destaque}">${ic('estrela')}Destaque</button>
@@ -354,7 +359,7 @@
             <button type="button" class="btn btn-ic" data-mover="-1" data-id="${p.id}" aria-label="Subir">${ic('cima')}</button>
             <button type="button" class="btn btn-ic" data-mover="1" data-id="${p.id}" aria-label="Descer">${ic('baixo')}</button>
             <button type="button" class="btn btn-peq" data-editar="${p.id}">${ic('editar')}Editar</button>` : ''}
-          </div></div>`).join('')}</div>`;
+          </div></div>`; }).join('')}</div>`;
     }).join('');
     const termoCat = ehLoja ? 'catálogo' : 'cardápio';
     P().innerHTML = cab('Produtos', `${ds.produtos.length} produtos no ${termoCat}.`, pode('criar') ? `<button type="button" class="btn btn-p" data-novo>${ic('mais')}Novo produto</button>` : '') +
@@ -378,9 +383,72 @@
       img.src = url;
     });
   }
+  /* ---------- Opção (tamanho, aro, gravação…) editada de dentro do produto ----------
+     As opções continuam compartilhadas: mudar aqui muda em todos os produtos que usam.
+     "Separar só para este produto" cria uma cópia só dele. */
+  function resumoGrupo(g) {
+    return g.tipo === 'meio' ? 'meio a meio' : g.tipo === 'texto' ? 'campo de texto' : g.tipo === 'data' ? 'escolha de data'
+      : g.itens.map(i => i.nome + (+i.preco ? ` (+${C.dinheiro(i.preco)})` : '')).slice(0, 4).join(', ') + (g.itens.length > 4 ? '…' : '');
+  }
+  function editarGrupo(gOrig, prodId, aoSalvar) {
+    const ds = D(), novoG = !gOrig;
+    const g = novoG ? { id: C.novoId('g'), nome: '', tipo: 'um', obrig: false, itens: [{ nome: '', preco: 0 }] } : C.copia(gOrig);
+    const outros = novoG ? 0 : ds.produtos.filter(x => x.id !== prodId && (x.grupos || []).includes(g.id)).length;
+    const linhaItem = (it, i) => `<div class="item-op" data-gi-row><input class="entrada" data-gi="nome" value="${esc(it.nome)}" maxlength="40" placeholder="Ex.: Aro 16" aria-label="Escolha">
+      <input class="entrada" data-gi="preco" inputmode="decimal" value="${preco(it.preco)}" aria-label="Preço a mais" title="Quanto soma ao preço (0 = grátis)">
+      <button type="button" class="btn btn-ic btn-perigo" data-gi-rm aria-label="Tirar escolha">${ic('x')}</button></div>`;
+    const corpo = () => `
+      ${outros ? `<div class="aviso-compart">${ic('info')}<div><b>Esta opção também está em ${outros} ${outros === 1 ? 'outro produto' : 'outros produtos'}.</b> O que você mudar aqui muda em todos.
+        <button type="button" class="btn btn-peq" data-separar>${ic('copiar2')}Separar só para este produto</button></div></div>` : ''}
+      <div class="lado2"><label class="campo"><span>Nome (o cliente vê)</span><input class="entrada" data-gc2="nome" value="${esc(g.nome)}" maxlength="40" placeholder="${ehLoja ? 'Ex.: Tamanho do aro' : 'Ex.: Tamanho'}"></label>
+        <label class="campo"><span>Como o cliente escolhe</span><select class="entrada" data-gc2="tipo">${Object.entries(TIPOS).map(([v, n]) => `<option value="${v}"${g.tipo === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      <label class="chave" style="margin:4px 0 10px"><input type="checkbox" data-gc2="obrig"${g.obrig ? ' checked' : ''}><span class="trilho"></span><span>Obrigatório</span></label>
+      <div data-gi-bloco${g.tipo === 'um' || g.tipo === 'varios' ? '' : ' hidden'}>
+        <div class="item-op" style="color:var(--suave);font-size:.8rem;font-weight:700"><span>Escolha</span><span>Soma ao preço (R$)</span><span></span></div>
+        <div class="itens-op" data-gi-lista>${g.itens.map(linhaItem).join('')}</div>
+        <button type="button" class="btn btn-peq" data-gi-add>${ic('mais')}Adicionar escolha</button></div>`;
+    const j = janela(novoG ? 'Nova opção' : 'Editar opção', `<div data-g-corpo>${corpo()}</div>`,
+      `<span></span><div style="display:flex;gap:8px"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-p" data-g-ok>${ic('check')}Salvar opção</button></div>`);
+    const w = j.el;
+    w.addEventListener('change', e => { if (e.target.matches('[data-gc2="tipo"]')) $('[data-gi-bloco]', w).hidden = !['um', 'varios'].includes(e.target.value); });
+    w.addEventListener('click', e => {
+      if (e.target.closest('[data-gi-add]')) $('[data-gi-lista]', w).insertAdjacentHTML('beforeend', linhaItem({ nome: '', preco: 0 }));
+      const rm = e.target.closest('[data-gi-rm]'); if (rm) rm.closest('[data-gi-row]').remove();
+      const ler = () => {
+        g.nome = $('[data-gc2="nome"]', w).value.trim(); g.tipo = $('[data-gc2="tipo"]', w).value; g.obrig = $('[data-gc2="obrig"]', w).checked;
+        g.itens = $$('[data-gi-row]', w).map(r => ({ nome: $('[data-gi="nome"]', r).value.trim(), preco: num($('[data-gi="preco"]', r).value) })).filter(it => it.nome);
+      };
+      if (e.target.closest('[data-separar]')) {
+        ler(); const copia = { ...C.copia(g), id: C.novoId('g'), nome: g.nome };
+        ds.grupos.push(copia); salvar('Opção separada só para este produto'); j.fechar(); aoSalvar(copia, gOrig.id); editarGrupo(copia, prodId, aoSalvar); return;
+      }
+      if (e.target.closest('[data-g-ok]')) {
+        ler();
+        if (!g.nome) { $('[data-gc2="nome"]', w).focus(); salvo('Dê um nome à opção', 'info'); return; }
+        if (['um', 'varios'].includes(g.tipo) && !g.itens.length) { salvo('Coloque pelo menos uma escolha', 'info'); return; }
+        if (novoG) ds.grupos.push(g); else Object.assign(ds.grupos.find(x => x.id === g.id), g);
+        salvar(novoG ? 'Opção criada' : 'Opção salva'); j.fechar(); aoSalvar(g);
+      }
+    });
+    setTimeout(() => $('[data-gc2="nome"]', w)?.focus(), 50);
+  }
+
   function editarProduto(id) {
     const ds = D(), novo = !id;
     const p = novo ? { id: C.novoId('p'), nome: '', desc: '', preco: 0, cat: filtroCat || ds.categorias[0]?.id, foto: '', grupos: [], destaque: false, esgotado: false, pausado: false } : C.copia(C.produto(id));
+    // promoção: um jeito simples de ver (oferta e/ou desconto por quantidade, até desligar ou até um dia)
+    const pr = Object.assign({ ativa: false, preco: 0, semTempo: true, inicio: '', fim: '', etiqueta: '', faixas: [] }, p.promo || {});
+    pr.faixas = Array.isArray(pr.faixas) ? C.copia(pr.faixas) : [];
+    const tipoPr = pr.preco > 0 && pr.faixas.length ? 'ambos' : pr.faixas.length ? 'qtd' : 'oferta';
+    const ateData = !!(pr.fim || pr.inicio) && pr.semTempo === false;
+    const linhaFaixa = f => `<div class="faixa-linha" data-fx-row data-rot="${esc(f.rotulo || '')}"><span>A partir de</span>
+      <input class="entrada" type="number" min="2" data-fx="qtd" value="${f.qtd || ''}" aria-label="Quantidade mínima"><span>un.:</span>
+      <input class="entrada" inputmode="decimal" data-fx="preco" value="${f.preco ? preco(f.preco) : ''}" placeholder="R$" aria-label="Preço de cada unidade"><span>cada</span>
+      <button type="button" class="btn btn-ic btn-perigo" data-fx-rm aria-label="Tirar">${ic('x')}</button></div>`;
+    let gruposSel = [...(p.grupos || [])];
+    const linhaGrupo = g => `<div class="op-linha" data-op="${g.id}"><label><input type="checkbox" data-g="${g.id}"${gruposSel.includes(g.id) ? ' checked' : ''}><span><b>${esc(g.nome)}</b><small>${esc(resumoGrupo(g))}</small></span></label>
+      <button type="button" class="btn btn-peq" data-op-editar="${g.id}">${ic('editar')}Editar</button></div>`;
+    const outrosProd = ds.produtos.filter(x => x.id !== p.id && (x.grupos || []).length);
     const j = janela(novo ? 'Novo produto' : 'Editar produto', `
       <div class="foto-edit">${p.foto ? `<img class="previa" src="${esc(p.foto)}" alt="" data-previa>` : `<span class="previa" data-previa>${ic('imagem')}</span>`}
         <div><label class="btn btn-peq">${ic('foto')}Escolher foto<input type="file" accept="image/*" data-foto hidden></label>
@@ -390,8 +458,47 @@
       <label class="campo"><span>Descrição</span><textarea class="entrada" data-c="desc" maxlength="160">${esc(p.desc)}</textarea></label>
       <div class="lado2"><label class="campo"><span>Preço (R$)</span><input class="entrada" data-c="preco" inputmode="decimal" value="${preco(p.preco)}"></label>
         <label class="campo"><span>Categoria</span><select class="entrada" data-c="cat">${ds.categorias.map(c => `<option value="${c.id}"${c.id === p.cat ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label></div>
-      <div class="campo"><span>Opções que o cliente escolhe</span><div class="checks">${ds.grupos.map(g => `<label><input type="checkbox" data-g="${g.id}"${(p.grupos || []).includes(g.id) ? ' checked' : ''}>${esc(g.nome)}
-        <small>${g.tipo === 'meio' ? 'meio a meio' : g.tipo === 'texto' ? 'campo de texto' : g.tipo === 'data' ? 'escolha de data' : g.itens.map(i => i.nome).slice(0, 3).join(', ') + (g.itens.length > 3 ? '…' : '')}</small></label>`).join('')}</div></div>
+
+      <div class="caixa-promo">
+        <label class="chave"><input type="checkbox" data-pr="ativa"${pr.ativa ? ' checked' : ''}><span class="trilho"></span><span><b>Colocar em promoção</b></span></label>
+        <div data-pr-corpo${pr.ativa ? '' : ' hidden'}>
+          <div class="seg" role="radiogroup" aria-label="Tipo de promoção">
+            <label><input type="radio" name="prTipo" value="oferta"${tipoPr === 'oferta' ? ' checked' : ''}><span>Preço de oferta</span></label>
+            <label><input type="radio" name="prTipo" value="qtd"${tipoPr === 'qtd' ? ' checked' : ''}><span>Desconto por quantidade</span></label>
+            <label><input type="radio" name="prTipo" value="ambos"${tipoPr === 'ambos' ? ' checked' : ''}><span>Os dois</span></label>
+          </div>
+          <div data-pr-oferta>
+            <label class="campo"><span>Preço na promoção (R$)</span><input class="entrada" data-pr="preco" inputmode="decimal" value="${pr.preco ? preco(pr.preco) : ''}" placeholder="Menor que o preço normal"></label>
+            <p class="dica-promo" data-pr-dica></p>
+          </div>
+          <div data-pr-qtd>
+            <span class="rot-promo">Quem leva mais paga menos por unidade</span>
+            <div data-fx-lista class="faixas">${(pr.faixas.length ? pr.faixas : [{ qtd: 3, preco: 0 }]).map(linhaFaixa).join('')}</div>
+            <button type="button" class="btn btn-peq" data-fx-add>${ic('mais')}Outra quantidade</button>
+          </div>
+          <span class="rot-promo">Até quando?</span>
+          <div class="seg" role="radiogroup" aria-label="Duração">
+            <label><input type="radio" name="prAte" value="sempre"${ateData ? '' : ' checked'}><span>Até eu desligar</span></label>
+            <label><input type="radio" name="prAte" value="horas"><span>Por algumas horas</span></label>
+            <label><input type="radio" name="prAte" value="data"${ateData ? ' checked' : ''}><span>Até um dia e hora</span></label>
+          </div>
+          <label class="campo" data-pr-horas hidden><span>Por quantas horas? (conta a partir de quando você salvar)</span><input class="entrada" type="number" min="1" max="720" data-pr="horas" placeholder="Ex.: 3"></label>
+          <div class="lado2" data-pr-fim${ateData ? '' : ' hidden'}>
+            <label class="campo"><span>Último dia</span><input class="entrada" type="date" data-pr="fim" value="${esc(String(pr.fim || '').slice(0, 10))}"></label>
+            <label class="campo"><span>Até que horas (vazio = o dia todo)</span><input class="entrada" type="time" data-pr="hora" value="${esc(/T(\d\d:\d\d)/.test(pr.fim || '') && !/T23:59/.test(pr.fim) ? pr.fim.slice(11, 16) : '')}"></label>
+          </div>
+          <p class="dica-promo" data-pr-quando></p>
+          <details class="mais-promo"><summary>Mais opções</summary>
+            <label class="campo"><span>Selo no produto (opcional)</span><input class="entrada" data-pr="etiqueta" value="${esc(pr.etiqueta)}" maxlength="24" placeholder="Ex.: Oferta, Queima de estoque"></label>
+            <label class="campo"><span>Começa no dia (opcional, para agendar)</span><input class="entrada" type="date" data-pr="inicio" value="${esc(String(pr.inicio || '').slice(0, 10))}"></label>
+          </details>
+        </div>
+      </div>
+
+      <div class="campo"><span>Opções que o cliente escolhe</span>
+        ${outrosProd.length ? `<select class="entrada" data-copiar-de style="margin-bottom:8px"><option value="">Copiar as opções de outro produto…</option>${outrosProd.map(x => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>` : ''}
+        <div class="op-lista" data-op-lista>${ds.grupos.map(linhaGrupo).join('') || `<p class="sub" style="color:var(--suave)">Nenhuma opção criada ainda.</p>`}</div>
+        <button type="button" class="btn btn-peq" data-op-nova style="margin-top:8px">${ic('mais')}Criar opção nova</button></div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:6px">
         <label class="chave"><input type="checkbox" data-c="destaque"${p.destaque ? ' checked' : ''}><span class="trilho"></span><span>Destaque</span></label>
         <label class="chave"><input type="checkbox" data-c="esgotado"${p.esgotado ? ' checked' : ''}><span class="trilho"></span><span>Esgotado</span></label>
@@ -401,25 +508,102 @@
       `<div style="display:flex;gap:8px">${novo || !pode('criar') ? '' : `<button type="button" class="btn btn-perigo" data-excluir>${ic('lixo')}Excluir</button><button type="button" class="btn" data-duplicar>${ic('copiar2')}Duplicar</button>`}</div>
        <div style="display:flex;gap:8px"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-p" data-salvar>${ic('check')}Salvar</button></div>`);
     const w = j.el;
+    const tipoAtual = () => ($('[name="prTipo"]:checked', w) || {}).value || 'oferta';
+    const doisD = n => String(n).padStart(2, '0');
+    const localIso = d => `${d.getFullYear()}-${doisD(d.getMonth() + 1)}-${doisD(d.getDate())}T${doisD(d.getHours())}:${doisD(d.getMinutes())}`;
+    // data/hora em que a promoção termina, conforme o que está escolhido (null = sem prazo ou incompleto)
+    const fimPromo = () => {
+      const ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+      if (ate === 'horas') { const h = +$('[data-pr="horas"]', w).value || 0; return h > 0 ? new Date(Date.now() + h * 3600e3) : null; }
+      if (ate === 'data') { const d = $('[data-pr="fim"]', w).value; if (!d) return null; const x = new Date(d + 'T' + ($('[data-pr="hora"]', w).value || '23:59')); return isNaN(x) ? null : x; }
+      return null;
+    };
+    const quandoTxt = d => {
+      const hoje = new Date(), amanha = new Date(Date.now() + 864e5), mesmo = (a, b) => a.toDateString() === b.toDateString();
+      const hh = `${doisD(d.getHours())}:${doisD(d.getMinutes())}`;
+      const dia = mesmo(d, hoje) ? 'hoje' : mesmo(d, amanha) ? 'amanhã' : `em ${doisD(d.getDate())}/${doisD(d.getMonth() + 1)}`;
+      return hh === '23:59' ? `${dia} (o dia todo)` : `${dia} às ${hh}`;
+    };
+    const mostrarPromo = () => {
+      const t = tipoAtual();
+      $('[data-pr-oferta]', w).hidden = t === 'qtd';
+      $('[data-pr-qtd]', w).hidden = t === 'oferta';
+      const ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+      $('[data-pr-fim]', w).hidden = ate !== 'data';
+      $('[data-pr-horas]', w).hidden = ate !== 'horas';
+      const fimP = fimPromo(), quando = $('[data-pr-quando]', w);
+      quando.className = 'dica-promo';
+      if (ate === 'sempre') quando.textContent = 'Fica no ar até você desligar aqui.';
+      else if (!fimP) quando.textContent = '';
+      else if (fimP <= new Date()) { quando.textContent = 'Esse horário já passou.'; quando.classList.add('ruim'); }
+      else quando.textContent = 'Termina ' + quandoTxt(fimP) + '. Depois volta sozinho ao preço normal.';
+      const normal = num($('[data-c="preco"]', w).value), oferta = num($('[data-pr="preco"]', w).value), dica = $('[data-pr-dica]', w);
+      dica.className = 'dica-promo';
+      if (!oferta) dica.textContent = '';
+      else if (normal && oferta >= normal) { dica.textContent = 'O preço da promoção precisa ser menor que o preço normal.'; dica.classList.add('ruim'); }
+      else dica.innerHTML = normal ? `No site: <s>${C.dinheiro(normal)}</s> <b>${C.dinheiro(oferta)}</b> · ${Math.round((1 - oferta / normal) * 100)}% OFF` : '';
+    };
+    mostrarPromo();
+    const redesenharOps = () => { $('[data-op-lista]', w).innerHTML = D().grupos.map(linhaGrupo).join(''); };
     $('[data-foto]', w).addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       try { p.foto = await reduzirFoto(f); const pv = $('[data-previa]', w); pv.outerHTML = `<img class="previa" src="${p.foto}" alt="" data-previa>`; }
       catch { salvo('Não deu para abrir essa foto', 'info'); }
     });
+    w.addEventListener('input', e => { if (e.target.matches('[data-pr="preco"], [data-c="preco"], [data-pr="horas"], [data-pr="fim"], [data-pr="hora"]')) mostrarPromo(); });
+    w.addEventListener('change', e => {
+      if (e.target.matches('[data-pr="ativa"]')) $('[data-pr-corpo]', w).hidden = !e.target.checked;
+      if (e.target.matches('[name="prTipo"], [name="prAte"]')) mostrarPromo();
+      if (e.target.matches('[data-g]')) { const gid = e.target.dataset.g; gruposSel = e.target.checked ? [...new Set([...gruposSel, gid])] : gruposSel.filter(x => x !== gid); }
+      if (e.target.matches('[data-copiar-de]') && e.target.value) {
+        const de = C.produto(e.target.value); gruposSel = [...(de.grupos || [])]; redesenharOps();
+        salvo(`Opções copiadas de "${de.nome}"`); e.target.value = '';
+      }
+    });
     w.addEventListener('click', e => {
       if (e.target.closest('[data-tirar-foto]')) { p.foto = ''; $('[data-previa]', w).outerHTML = `<span class="previa" data-previa>${ic('imagem')}</span>`; e.target.closest('[data-tirar-foto]').remove(); }
+      if (e.target.closest('[data-fx-add]')) {
+        const lista = $('[data-fx-lista]', w), ult = $$('[data-fx="qtd"]', lista).map(x => +x.value || 0).pop() || 0;
+        lista.insertAdjacentHTML('beforeend', linhaFaixa({ qtd: ult ? ult * 2 : 3, preco: 0 }));
+      }
+      const rmFx = e.target.closest('[data-fx-rm]'); if (rmFx) rmFx.closest('[data-fx-row]')?.remove();
+      // opções: editar ou criar sem sair do produto
+      const ed = e.target.closest('[data-op-editar]');
+      if (ed) editarGrupo(C.grupo(ed.dataset.opEditar), p.id, (g, trocouDe) => {
+        if (trocouDe) gruposSel = gruposSel.map(x => x === trocouDe ? g.id : x);
+        if (!gruposSel.includes(g.id)) gruposSel.push(g.id);
+        redesenharOps();
+      });
+      if (e.target.closest('[data-op-nova]')) editarGrupo(null, p.id, g => { gruposSel.push(g.id); redesenharOps(); });
       if (e.target.closest('[data-salvar]')) {
         const v = k => $(`[data-c="${k}"]`, w);
         p.nome = v('nome').value.trim(); p.desc = v('desc').value.trim(); p.preco = num(v('preco').value); p.cat = v('cat').value;
         p.destaque = v('destaque').checked; p.esgotado = v('esgotado').checked; p.pausado = !v('visivel').checked; p.passos = v('passos').checked; p.pecaUnica = v('pecaUnica').checked;
-        p.grupos = $$('[data-g]', w).filter(c => c.checked).map(c => c.dataset.g);
+        p.grupos = gruposSel.filter(gid => D().grupos.some(g => g.id === gid));
         if (!p.nome) { v('nome').focus(); salvo('Dê um nome ao produto', 'info'); return; }
+        if ($('[data-pr="ativa"]', w).checked) {
+          const t = tipoAtual(), ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+          const oferta = t === 'qtd' ? 0 : num($('[data-pr="preco"]', w).value);
+          const faixas = t === 'oferta' ? [] : $$('[data-fx-row]', w).map(row => {
+            const qtd = parseInt($('[data-fx="qtd"]', row).value, 10) || 0;
+            return { qtd, preco: num($('[data-fx="preco"]', row).value), rotulo: row.dataset.rot || `Leve ${qtd}+` };
+          }).filter(f => f.qtd >= 2 && f.preco > 0);
+          if (oferta && p.preco && oferta >= p.preco) { salvo('O preço da promoção precisa ser menor que o preço normal', 'info'); $('[data-pr="preco"]', w).focus(); return; }
+          if (!oferta && !faixas.length) { salvo(t === 'oferta' ? 'Digite o preço da promoção' : 'Preencha a quantidade e o preço de cada unidade', 'info'); return; }
+          const fimD = ate === 'sempre' ? null : fimPromo(), inicio = $('[data-pr="inicio"]', w).value;
+          if (ate === 'horas' && !fimD) { salvo('Diga por quantas horas', 'info'); $('[data-pr="horas"]', w).focus(); return; }
+          if (ate === 'data' && !fimD) { salvo('Escolha o último dia da promoção', 'info'); $('[data-pr="fim"]', w).focus(); return; }
+          if (fimD && fimD <= new Date()) { salvo('Esse horário já passou', 'info'); return; }
+          const fim = fimD ? localIso(fimD) : '';
+          p.promo = { ativa: true, preco: oferta, faixas, etiqueta: $('[data-pr="etiqueta"]', w).value.trim(),
+            semTempo: !fim && !inicio, inicio: inicio ? inicio + 'T00:00' : '', fim };
+        } else delete p.promo;
         const l = D().produtos, i = l.findIndex(x => x.id === p.id);
         if (i >= 0) l[i] = p; else l.push(p);
         salvar(novo ? 'Produto criado' : 'Produto salvo'); j.fechar(); produtos();
       }
       if (e.target.closest('[data-excluir]') && confirm(`Excluir "${p.nome}" do ${ehLoja ? 'catálogo' : 'cardápio'}?`)) { D().produtos = D().produtos.filter(x => x.id !== p.id); salvar('Produto excluído'); j.fechar(); produtos(); }
-      if (e.target.closest('[data-duplicar]')) { const l = D().produtos, i = l.findIndex(x => x.id === p.id); const c = { ...C.copia(l[i]), id: C.novoId('p'), nome: l[i].nome + ' (cópia)' }; l.splice(i + 1, 0, c); salvar('Produto duplicado'); j.fechar(); produtos(); editarProduto(c.id); }
+      if (e.target.closest('[data-duplicar]')) { const l = D().produtos, i = l.findIndex(x => x.id === p.id); const c = { ...C.copia(l[i]), id: C.novoId('p'), nome: l[i].nome + ' (cópia)' }; l.splice(i + 1, 0, c); salvar('Produto duplicado: troque o nome e a foto'); j.fechar(); produtos(); editarProduto(c.id); }
     });
     if (novo) setTimeout(() => $('[data-c="nome"]', w).focus(), 50);
   }

@@ -122,12 +122,20 @@ window.NEGOCIO = {
         "id": "corte-social",
         "cat": "cortes",
         "nome": "Corte degradê ou social",
-        "desc": "Lavagem, corte na tesoura e máquina + finalização com pomada.",
+        "desc": "Lavagem, corte na tesoura e máquina + finalização com pomada. Desconto em pacote por quantidade.",
         "preco": 55,
         "precoTipo": "fixo",
         "duracao": 45,
         "foto": "fotos/corte.jpg",
-        "destaque": true
+        "destaque": true,
+        "promo": {
+          "ativa": true,
+          "semTempo": true,
+          "faixas": [
+            { "qtd": 2, "preco": 49.9, "rotulo": "2 sessões" },
+            { "qtd": 4, "preco": 45, "rotulo": "Pacote 4+" }
+          ]
+        }
       },
       {
         "id": "corte-infantil",
@@ -160,6 +168,14 @@ window.NEGOCIO = {
         "duracao": 75,
         "foto": "fotos/barba.jpg",
         "destaque": true,
+        "promo": {
+          "ativa": true,
+          "semTempo": false,
+          "inicio": "2026-11-29T00:00",
+          "fim": "2026-12-31T23:59",
+          "preco": 75,
+          "etiqueta": "Promo do mês"
+        },
         "inclusos": [
           "Corte completo",
           "Barba com toalha quente",

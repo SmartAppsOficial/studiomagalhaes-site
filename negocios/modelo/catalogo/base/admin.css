@@ -190,3 +190,30 @@ textarea.entrada { min-height: 74px; resize: vertical; }
 .manual .destaque-manual { background: var(--alerta); border: 1px solid #f0d58f; }
 
 .salvo { position: fixed; right: 18px; bottom: 18px; z-index: 60; background: var(--tinta); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; box-shadow: 0 14px 30px -12px rgba(0,0,0,.5); }
+
+/* Tela do produto: promoção simples e opções editáveis ali mesmo (30/11/2026) */
+.caixa-promo { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--linha); background: color-mix(in oklab, var(--p) 4%, var(--cartao, #fff)); }
+.caixa-promo [data-pr-corpo] { display: grid; gap: 10px; margin-top: 12px; }
+.caixa-promo .campo { margin: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: inline-block; padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--linha); background: #fff; font-size: .88rem; font-weight: 600; }
+.seg input:checked + span { background: var(--p); border-color: var(--p); color: #fff; }
+.seg input:focus-visible + span { box-shadow: 0 0 0 3px color-mix(in oklab, var(--p) 30%, transparent); }
+.rot-promo { display: block; font-size: .82rem; font-weight: 700; color: var(--suave); margin-bottom: 4px; }
+.dica-promo { margin: 6px 0 0; font-size: .88rem; color: var(--suave); }
+.dica-promo b { color: var(--ok, #1a7f37); }
+.dica-promo.ruim { color: #b42318; font-weight: 600; }
+.faixas { display: grid; gap: 6px; margin-bottom: 6px; }
+.faixa-linha { display: grid; grid-template-columns: auto 64px auto 1fr auto 36px; gap: 6px; align-items: center; font-size: .88rem; color: var(--suave); }
+@media (max-width: 560px) { .faixa-linha { grid-template-columns: auto 52px auto minmax(76px, 1fr) 36px; } .faixa-linha > span:nth-of-type(3) { display: none; } }
+.mais-promo summary { cursor: pointer; font-size: .85rem; font-weight: 700; color: var(--suave); }
+.mais-promo[open] { display: grid; gap: 10px; }
+.op-lista { display: grid; gap: 6px; }
+.op-linha { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; }
+.op-linha label { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; cursor: pointer; }
+.op-linha label span { display: grid; min-width: 0; }
+.op-linha small { color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso-compart { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #f5d48c; font-size: .88rem; }
+.aviso-compart .btn { display: flex; width: fit-content; margin-top: 8px; }

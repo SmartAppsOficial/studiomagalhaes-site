@@ -250,16 +250,21 @@
     const html = cats.map(c => {
       const ps = ds.servicos.filter(s => s.cat === c.id && (!b || (s.nome + ' ' + s.desc).toLowerCase().includes(b)));
       if (!ps.length) return b ? '' : `<div class="grupo-cat">${esc(c.nome)}</div><p class="vazio" style="padding:12px">Nenhum serviço nesta categoria.</p>`;
-      return `<div class="grupo-cat">${esc(c.nome)} · ${ps.length}</div><div class="linhas">${ps.map(s => `
+      return `<div class="grupo-cat">${esc(c.nome)} · ${ps.length}</div><div class="linhas">${ps.map(s => {
+        const pi = C.promoInfo(s, 1);
+        const badgeP = pi.ativa
+          ? (pi.emPromoUnit ? ` · <b style="color:#dc2626">PROMO ${R(pi.unitario)}</b>${pi.prazoTxt ? ` (${esc(pi.prazoTxt)})` : ''}` : '') + (pi.faixas.length ? ` · <b style="color:#075985">PACOTE ${pi.faixas[0].qtd}+</b>` : '')
+          : (s.promo && s.promo.ativa && pi.status === 'expirada' ? ' · <span style="color:#b45309">promo expirada</span>' : s.promo && s.promo.ativa && pi.status === 'agendada' ? ' · <span style="color:#1d4ed8">promo agendada</span>' : '');
+        return `
         <div class="linha-prod${s.pausado ? ' apagado' : ''}">
           ${s.foto ? `<img src="${esc(s.foto)}" alt="">` : `<span class="sem-foto">${ic('imagem')}</span>`}
-          <div style="min-width:0"><b>${esc(s.nome)}</b><small>${esc(C.precoPlanoTxt(s))}${s.duracao ? ` · ${esc(C.duracaoTxt(s.duracao))}` : ''}${s.pausado ? ' · escondido' : ''}</small></div>
+          <div style="min-width:0"><b>${esc(s.nome)}</b><small>${esc(C.precoPlanoTxt(s))}${badgeP}${s.duracao ? ` · ${esc(C.duracaoTxt(s.duracao))}` : ''}${s.pausado ? ' · escondido' : ''}</small></div>
           <div class="acoes">
             ${pode('servicos') ? `<button type="button" class="tog tog-destaque" data-tog="destaque" data-id="${s.id}" aria-pressed="${!!s.destaque}">${ic('estrela')}Destaque</button>
             <button type="button" class="btn btn-ic" data-mover="-1" data-id="${s.id}" aria-label="Subir">${ic('cima')}</button>
             <button type="button" class="btn btn-ic" data-mover="1" data-id="${s.id}" aria-label="Descer">${ic('baixo')}</button>
             <button type="button" class="btn btn-peq" data-editar="${s.id}">${ic('editar')}Editar</button>` : ''}
-          </div></div>`).join('')}</div>`;
+          </div></div>`; }).join('')}</div>`;
     }).join('');
     P().innerHTML = cab('Serviços', `${ds.servicos.length} serviços cadastrados.`, pode('criar') ? `<button type="button" class="btn btn-p" data-novo>${ic('mais')}Novo serviço</button>` : '') +
       `<div class="barra-ferr"><input class="entrada" style="max-width:320px" type="search" data-busca placeholder="Buscar serviço" value="${esc(busca)}">
@@ -269,6 +274,15 @@
   function editarServico(id) {
     const ds = D(), novo = !id;
     const s = novo ? { id: C.novoId('s'), nome: '', desc: '', preco: 0, precoTipo: ehOrcamento ? 'orcamento' : 'fixo', duracao: 45, cat: filtroCat || ds.categorias[0]?.id, foto: '', destaque: false, pausado: false } : C.copia(C.servico(id));
+    // promoção: um jeito simples de ver (valor promocional e/ou pacote por quantidade, até desligar ou até um dia)
+    const pr = Object.assign({ ativa: false, preco: 0, semTempo: true, inicio: '', fim: '', etiqueta: '', faixas: [] }, s.promo || {});
+    pr.faixas = Array.isArray(pr.faixas) ? C.copia(pr.faixas) : [];
+    const tipoPr = pr.preco > 0 && pr.faixas.length ? 'ambos' : pr.faixas.length ? 'qtd' : 'oferta';
+    const ateData = !!(pr.fim || pr.inicio) && pr.semTempo === false;
+    const linhaFaixa = f => `<div class="faixa-linha" data-fx-row data-rot="${esc(f.rotulo || '')}"><span>A partir de</span>
+      <input class="entrada" type="number" min="2" data-fx="qtd" value="${f.qtd || ''}" aria-label="Quantidade mínima"><span>vezes:</span>
+      <input class="entrada" inputmode="decimal" data-fx="preco" value="${f.preco ? preco(f.preco) : ''}" placeholder="R$" aria-label="Valor de cada vez"><span>cada</span>
+      <button type="button" class="btn btn-ic btn-perigo" data-fx-rm aria-label="Tirar">${ic('x')}</button></div>`;
     const j = janela(novo ? 'Novo serviço' : 'Editar serviço', `
       <div class="foto-edit">${s.foto ? `<img class="previa" src="${esc(s.foto)}" alt="" data-previa>` : `<span class="previa" data-previa>${ic('imagem')}</span>`}
         <div><label class="btn btn-peq">${ic('foto')}Escolher foto<input type="file" accept="image/*" data-foto hidden></label>
@@ -287,28 +301,129 @@
         <label class="campo"><span>Duração (minutos, 0 = sem)</span><input class="entrada" type="number" min="0" data-c="duracao" value="${+s.duracao || 0}"></label>
         <label class="campo"><span>Categoria</span><select class="entrada" data-c="cat">${ds.categorias.map(c => `<option value="${c.id}"${c.id === s.cat ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label>
       </div>
+
+      <div class="caixa-promo" data-caixa-promo${s.precoTipo === 'orcamento' ? ' hidden' : ''}>
+        <label class="chave"><input type="checkbox" data-pr="ativa"${pr.ativa ? ' checked' : ''}><span class="trilho"></span><span><b>Colocar em promoção</b></span></label>
+        <div data-pr-corpo${pr.ativa ? '' : ' hidden'}>
+          <div class="seg" role="radiogroup" aria-label="Tipo de promoção">
+            <label><input type="radio" name="prTipo" value="oferta"${tipoPr === 'oferta' ? ' checked' : ''}><span>Valor promocional</span></label>
+            <label><input type="radio" name="prTipo" value="qtd"${tipoPr === 'qtd' ? ' checked' : ''}><span>Pacote (mais vezes, menos cada)</span></label>
+            <label><input type="radio" name="prTipo" value="ambos"${tipoPr === 'ambos' ? ' checked' : ''}><span>Os dois</span></label>
+          </div>
+          <div data-pr-oferta>
+            <label class="campo"><span>Valor na promoção (R$)</span><input class="entrada" data-pr="preco" inputmode="decimal" value="${pr.preco ? preco(pr.preco) : ''}" placeholder="Menor que o valor normal"></label>
+            <p class="dica-promo" data-pr-dica></p>
+          </div>
+          <div data-pr-qtd>
+            <span class="rot-promo">Quem faz mais vezes paga menos por vez</span>
+            <div data-fx-lista class="faixas">${(pr.faixas.length ? pr.faixas : [{ qtd: 3, preco: 0 }]).map(linhaFaixa).join('')}</div>
+            <button type="button" class="btn btn-peq" data-fx-add>${ic('mais')}Outro pacote</button>
+          </div>
+          <span class="rot-promo">Até quando?</span>
+          <div class="seg" role="radiogroup" aria-label="Duração">
+            <label><input type="radio" name="prAte" value="sempre"${ateData ? '' : ' checked'}><span>Até eu desligar</span></label>
+            <label><input type="radio" name="prAte" value="horas"><span>Por algumas horas</span></label>
+            <label><input type="radio" name="prAte" value="data"${ateData ? ' checked' : ''}><span>Até um dia e hora</span></label>
+          </div>
+          <label class="campo" data-pr-horas hidden><span>Por quantas horas? (conta a partir de quando você salvar)</span><input class="entrada" type="number" min="1" max="720" data-pr="horas" placeholder="Ex.: 3"></label>
+          <div class="lado2" data-pr-fim${ateData ? '' : ' hidden'}>
+            <label class="campo"><span>Último dia</span><input class="entrada" type="date" data-pr="fim" value="${esc(String(pr.fim || '').slice(0, 10))}"></label>
+            <label class="campo"><span>Até que horas (vazio = o dia todo)</span><input class="entrada" type="time" data-pr="hora" value="${esc(/T(\d\d:\d\d)/.test(pr.fim || '') && !/T23:59/.test(pr.fim) ? pr.fim.slice(11, 16) : '')}"></label>
+          </div>
+          <p class="dica-promo" data-pr-quando></p>
+          <details class="mais-promo"><summary>Mais opções</summary>
+            <label class="campo"><span>Selo no serviço (opcional)</span><input class="entrada" data-pr="etiqueta" value="${esc(pr.etiqueta)}" maxlength="24" placeholder="Ex.: Promo da semana"></label>
+            <label class="campo"><span>Começa no dia (opcional, para agendar)</span><input class="entrada" type="date" data-pr="inicio" value="${esc(String(pr.inicio || '').slice(0, 10))}"></label>
+          </details>
+        </div>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:6px">
         <label class="chave"><input type="checkbox" data-c="destaque"${s.destaque ? ' checked' : ''}><span class="trilho"></span><span>Destaque</span></label>
         <label class="chave"><input type="checkbox" data-c="visivel"${!s.pausado ? ' checked' : ''}><span class="trilho"></span><span>Aparece no site</span></label></div>`,
-      `<div style="display:flex;gap:8px">${novo || !pode('criar') ? '' : `<button type="button" class="btn btn-perigo" data-excluir>${ic('lixo')}Excluir</button>`}</div>
+      `<div style="display:flex;gap:8px">${novo || !pode('criar') ? '' : `<button type="button" class="btn btn-perigo" data-excluir>${ic('lixo')}Excluir</button><button type="button" class="btn" data-duplicar>${ic('copiar2')}Duplicar</button>`}</div>
        <div style="display:flex;gap:8px"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-p" data-salvar>${ic('check')}Salvar</button></div>`);
     const w = j.el;
+    const tipoAtual = () => ($('[name="prTipo"]:checked', w) || {}).value || 'oferta';
+    const doisD = n => String(n).padStart(2, '0');
+    const localIso = d => `${d.getFullYear()}-${doisD(d.getMonth() + 1)}-${doisD(d.getDate())}T${doisD(d.getHours())}:${doisD(d.getMinutes())}`;
+    // data/hora em que a promoção termina, conforme o que está escolhido (null = sem prazo ou incompleto)
+    const fimPromo = () => {
+      const ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+      if (ate === 'horas') { const h = +$('[data-pr="horas"]', w).value || 0; return h > 0 ? new Date(Date.now() + h * 3600e3) : null; }
+      if (ate === 'data') { const d = $('[data-pr="fim"]', w).value; if (!d) return null; const x = new Date(d + 'T' + ($('[data-pr="hora"]', w).value || '23:59')); return isNaN(x) ? null : x; }
+      return null;
+    };
+    const quandoTxt = d => {
+      const hoje = new Date(), amanha = new Date(Date.now() + 864e5), mesmo = (a, b) => a.toDateString() === b.toDateString();
+      const hh = `${doisD(d.getHours())}:${doisD(d.getMinutes())}`;
+      const dia = mesmo(d, hoje) ? 'hoje' : mesmo(d, amanha) ? 'amanhã' : `em ${doisD(d.getDate())}/${doisD(d.getMonth() + 1)}`;
+      return hh === '23:59' ? `${dia} (o dia todo)` : `${dia} às ${hh}`;
+    };
+    const mostrarPromo = () => {
+      const t = tipoAtual();
+      $('[data-pr-oferta]', w).hidden = t === 'qtd';
+      $('[data-pr-qtd]', w).hidden = t === 'oferta';
+      const ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+      $('[data-pr-fim]', w).hidden = ate !== 'data';
+      $('[data-pr-horas]', w).hidden = ate !== 'horas';
+      const fimP = fimPromo(), quando = $('[data-pr-quando]', w);
+      quando.className = 'dica-promo';
+      if (ate === 'sempre') quando.textContent = 'Fica no ar até você desligar aqui.';
+      else if (!fimP) quando.textContent = '';
+      else if (fimP <= new Date()) { quando.textContent = 'Esse horário já passou.'; quando.classList.add('ruim'); }
+      else quando.textContent = 'Termina ' + quandoTxt(fimP) + '. Depois volta sozinho ao valor normal.';
+      $('[data-caixa-promo]', w).hidden = $('[data-c="precoTipo"]', w).value === 'orcamento';
+      const normal = num($('[data-c="preco"]', w).value), oferta = num($('[data-pr="preco"]', w).value), dica = $('[data-pr-dica]', w);
+      dica.className = 'dica-promo';
+      if (!oferta) dica.textContent = '';
+      else if (normal && oferta >= normal) { dica.textContent = 'O valor da promoção precisa ser menor que o valor normal.'; dica.classList.add('ruim'); }
+      else dica.innerHTML = normal ? `No site: <s>${C.dinheiro(normal)}</s> <b>${C.dinheiro(oferta)}</b> · ${Math.round((1 - oferta / normal) * 100)}% OFF` : '';
+    };
+    mostrarPromo();
     $('[data-foto]', w).addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       try { s.foto = await reduzirFoto(f); $('[data-previa]', w).outerHTML = `<img class="previa" src="${s.foto}" alt="" data-previa>`; } catch { salvo('Não deu para abrir essa foto', 'info'); }
     });
+    w.addEventListener('input', e => { if (e.target.matches('[data-pr="preco"], [data-c="preco"], [data-pr="horas"], [data-pr="fim"], [data-pr="hora"]')) mostrarPromo(); });
+    w.addEventListener('change', e => {
+      if (e.target.matches('[data-pr="ativa"]')) $('[data-pr-corpo]', w).hidden = !e.target.checked;
+      if (e.target.matches('[name="prTipo"], [name="prAte"], [data-c="precoTipo"]')) mostrarPromo();
+    });
     w.addEventListener('click', e => {
       if (e.target.closest('[data-tirar-foto]')) { s.foto = ''; $('[data-previa]', w).outerHTML = `<span class="previa" data-previa>${ic('imagem')}</span>`; e.target.closest('[data-tirar-foto]').remove(); }
+      if (e.target.closest('[data-fx-add]')) {
+        const lista = $('[data-fx-lista]', w), ult = $$('[data-fx="qtd"]', lista).map(x => +x.value || 0).pop() || 0;
+        lista.insertAdjacentHTML('beforeend', linhaFaixa({ qtd: ult ? ult + 2 : 3, preco: 0 }));
+      }
+      const rmFx = e.target.closest('[data-fx-rm]'); if (rmFx) rmFx.closest('[data-fx-row]')?.remove();
       if (e.target.closest('[data-salvar]')) {
         const v = k => $(`[data-c="${k}"]`, w);
         s.nome = v('nome').value.trim(); s.desc = v('desc').value.trim(); s.precoTipo = v('precoTipo').value; s.preco = num(v('preco').value); s.duracao = +v('duracao').value || 0; s.cat = v('cat').value;
         s.destaque = v('destaque').checked; s.pausado = !v('visivel').checked;
         if (!s.nome) { v('nome').focus(); salvo('Dê um nome ao serviço', 'info'); return; }
+        if ($('[data-pr="ativa"]', w).checked && s.precoTipo !== 'orcamento') {
+          const t = tipoAtual(), ate = ($('[name="prAte"]:checked', w) || {}).value || 'sempre';
+          const oferta = t === 'qtd' ? 0 : num($('[data-pr="preco"]', w).value);
+          const faixas = t === 'oferta' ? [] : $$('[data-fx-row]', w).map(row => {
+            const qtd = parseInt($('[data-fx="qtd"]', row).value, 10) || 0;
+            return { qtd, preco: num($('[data-fx="preco"]', row).value), rotulo: row.dataset.rot || `Pacote ${qtd}x` };
+          }).filter(f => f.qtd >= 2 && f.preco > 0);
+          if (oferta && s.preco && oferta >= s.preco) { salvo('O valor da promoção precisa ser menor que o valor normal', 'info'); $('[data-pr="preco"]', w).focus(); return; }
+          if (!oferta && !faixas.length) { salvo(t === 'oferta' ? 'Digite o valor da promoção' : 'Preencha quantas vezes e o valor de cada vez', 'info'); return; }
+          const fimD = ate === 'sempre' ? null : fimPromo(), inicio = $('[data-pr="inicio"]', w).value;
+          if (ate === 'horas' && !fimD) { salvo('Diga por quantas horas', 'info'); $('[data-pr="horas"]', w).focus(); return; }
+          if (ate === 'data' && !fimD) { salvo('Escolha o último dia da promoção', 'info'); $('[data-pr="fim"]', w).focus(); return; }
+          if (fimD && fimD <= new Date()) { salvo('Esse horário já passou', 'info'); return; }
+          const fim = fimD ? localIso(fimD) : '';
+          s.promo = { ativa: true, preco: oferta, faixas, etiqueta: $('[data-pr="etiqueta"]', w).value.trim(),
+            semTempo: !fim && !inicio, inicio: inicio ? inicio + 'T00:00' : '', fim };
+        } else delete s.promo;
         const l = D().servicos, i = l.findIndex(x => x.id === s.id);
         if (i >= 0) l[i] = s; else l.push(s);
         salvar(novo ? 'Serviço criado' : 'Serviço salvo'); j.fechar(); servicosTela();
       }
       if (e.target.closest('[data-excluir]') && confirm(`Excluir "${s.nome}"?`)) { D().servicos = D().servicos.filter(x => x.id !== s.id); salvar('Serviço excluído'); j.fechar(); servicosTela(); }
+      if (e.target.closest('[data-duplicar]')) { const l = D().servicos, i = l.findIndex(x => x.id === s.id); const c = { ...C.copia(l[i]), id: C.novoId('s'), nome: l[i].nome + ' (cópia)' }; l.splice(i + 1, 0, c); salvar('Serviço duplicado: troque o nome'); j.fechar(); servicosTela(); editarServico(c.id); }
     });
   }
 
