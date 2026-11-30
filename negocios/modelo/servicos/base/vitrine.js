@@ -202,7 +202,8 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
   function renderStatus() {
     const s = C.situacao();
     const el = $('[data-status]'); el.className = 'status' + (s.aberta ? '' : ' fechada');
-    el.innerHTML = `${esc(s.texto)} <small>${esc(s.detalhe)}</small>`;
+    el.hidden = !!s.semHorario;
+    el.innerHTML = `${esc(s.texto).replace(/ agora$/, '<span class="st-agora"> agora</span>')} <small>${esc(s.detalhe)}</small>`;
   }
 
   function renderInfos() {

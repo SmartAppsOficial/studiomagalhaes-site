@@ -53,6 +53,14 @@ p { margin: 0; }
 .contador:empty, .contador[data-v="0"] { display: none; }
 @media (max-width: 560px) { .topo .status small { display: none; } .logo-seg { display: none; } }
 @media (max-width: 400px) { .topo .status { font-size: .74rem; padding: .35em .65em; } .logo-nome { font-size: 1.05rem; } }
+/* Tela pequena: o nome encolhe com reticências e o selo vira só "Aberto"/"Fechado" (30/11/2026) */
+.logo { flex: 1 1 auto; overflow: hidden; }
+.logo > span:last-child { min-width: 0; }
+.logo-nome { display: block; overflow: hidden; text-overflow: ellipsis; }
+.topo .status { flex: none; }
+.status[hidden] { display: none; }
+@media (max-width: 430px) { .topo .status .st-agora { display: none; } .topo-in { gap: 8px; } }
+@media (max-width: 340px) { .topo .status { font-size: 0; gap: 0; padding: 6px; } }
 
 /* Apresentação animada */
 .hero { position: relative; overflow: hidden; background: var(--escuro); color: #fff; isolation: isolate; contain: layout paint; touch-action: pan-y; }

@@ -676,6 +676,7 @@
       <label class="chave"><input type="checkbox" data-l="fechadaAgora"${l.fechadaAgora ? ' checked' : ''}><span class="trilho"></span><span><b>Fechar a loja agora</b></span></label>
       <label class="campo" style="margin-top:12px"><span>Mensagem quando estiver fechada</span><input class="entrada" data-l="avisoFechada" value="${esc(l.avisoFechada)}" maxlength="120"></label></div>
     <div class="cartao"><h2>Horário de funcionamento</h2><p class="sub">O site mostra "Aberto agora" ou "Fechado" sozinho.</p>
+      <label class="chave" style="margin-bottom:12px"><input type="checkbox" data-l="semHorario"${l.semHorario ? ' checked' : ''}><span class="trilho"></span><span><b>Loja online, sem horário</b><br><small style="color:var(--suave)">Tira o "Aberto agora / Fechado" do site e aceita pedidos a qualquer hora. "Fechar a loja agora" continua funcionando.</small></span></label>
       <div class="dias">${C.DIAS.map((d, i) => { const h = (l.horario[i] || [])[0]; return `<div class="dia"><b>${d}</b>
         <label class="chave"><input type="checkbox" data-dia="${i}"${h ? ' checked' : ''}><span class="trilho"></span></label>
         <input class="entrada" type="time" data-de="${i}" value="${h ? h[0] : '18:00'}"${h ? '' : ' disabled'} aria-label="${d}: abre">

@@ -105,6 +105,14 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 30/11/2026 (2), Claude do Paulo (modelos: selo em tela pequena e "sem horário")
+- Topo das lojas do Catálogo:
+  - até 430 px, o selo vira "Aberto"/"Fechado"; até 340 px, fica só a bolinha;
+  - o nome da loja encolhe com reticências e não fica mais por baixo do selo (testado a 360 px).
+- Nova opção do dono em Funcionamento: "Loja online, sem horário" (nos Serviços, "Atendimento online, sem horário").
+  - Tira o selo de aberto/fechado e aceita pedido a qualquer hora; "fechar agora" continua valendo.
+  - Campo `semHorario`. sw `sm-modelo-769a2cdae6`.
+
 ### 30/11/2026, Claude do Paulo (modelos: promoções e tela do produto)
 - `negocios/modelo/` publicado a partir do `site-modelo`, com `publicar.js` (sw `sm-modelo-58c039dc51`).
 - Promoções no Catálogo e nos Serviços, feitas pelo Gemini: oferta sem prazo, com prazo e por quantidade/atacado. Os exemplos estão em roupas, bebidas e barbearia.
