@@ -116,6 +116,7 @@ window.Catalogo = (() => {
     const l = dados.loja;
     const v = visual();
     if (l.fechadaAgora || v.demoFechada) return { aberta: false, texto: 'Fechado agora', detalhe: l.avisoFechada || 'Voltamos em breve.' };
+    if (l.semHorario) return { aberta: true, texto: '', detalhe: '', semHorario: true }; // loja online: sem "Aberto/Fechado" e aceita pedido a qualquer hora
     if (LOJA.demo) return { aberta: true, texto: 'Aberto agora', detalhe: 'pronto para pedidos' };
     const dia = agora.getDay(), m = agora.getHours() * 60 + agora.getMinutes();
     for (const [de, ate] of l.horario[dia] || []) {

@@ -110,6 +110,7 @@ window.Servicos = (() => {
   function situacao(agora = new Date()) {
     const l = dados.negocio, v = visual();
     if (l.fechadaAgora || v.demoFechada) return { aberta: false, texto: 'Agenda pausada', detalhe: l.avisoFechada || 'Voltamos em breve.' };
+    if (l.semHorario) return { aberta: true, texto: '', detalhe: '', semHorario: true }; // atendimento online: sem "Atendendo/Pausado"
     if (NEG.demo) return { aberta: true, texto: 'Atendendo agora', detalhe: NEG.fluxo === 'orcamento' ? 'orçamentos abertos' : 'agenda aberta' };
     const dia = agora.getDay(), m = agora.getHours() * 60 + agora.getMinutes();
     for (const [de, ate] of l.horario[dia] || []) {

@@ -1,6 +1,6 @@
 // Gerado por ferramentas/publicar.js. Não edite à mão.
 // Guarda o site modelo, os 14 ramos do catálogo e os 11 ramos de serviços para abrir mesmo sem internet.
-const VERSAO = 'sm-modelo-58c039dc51';
+const VERSAO = 'sm-modelo-769a2cdae6';
 const ARQUIVOS = [
   "./",
   "catalogo/",

@@ -471,6 +471,7 @@
       <label class="chave"><input type="checkbox" data-l="fechadaAgora"${l.fechadaAgora ? ' checked' : ''}><span class="trilho"></span><span><b>Pausar agendamentos agora</b></span></label>
       <label class="campo" style="margin-top:12px"><span>Aviso quando pausada</span><input class="entrada" data-l="avisoFechada" value="${esc(l.avisoFechada || '')}" maxlength="120"></label></div>
     <div class="cartao"><h2>Horário de atendimento</h2>
+      <label class="chave" style="margin:4px 0 12px"><input type="checkbox" data-l="semHorario"${l.semHorario ? ' checked' : ''}><span class="trilho"></span><span><b>Atendimento online, sem horário</b><br><small style="color:var(--suave)">Tira o "Atendendo agora / Pausado" do site e aceita pedidos a qualquer hora. "Pausar agendamentos agora" continua funcionando.</small></span></label>
       <div class="dias">${C.DIAS.map((d, i) => { const h = (l.horario[i] || [])[0]; return `<div class="dia"><b>${d}</b>
         <label class="chave"><input type="checkbox" data-dia="${i}"${h ? ' checked' : ''}><span class="trilho"></span></label>
         <input class="entrada" type="time" data-de="${i}" value="${h ? h[0] : '09:00'}"${h ? '' : ' disabled'}>
