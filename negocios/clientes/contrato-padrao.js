@@ -119,7 +119,7 @@ export const CLAUSULAS = [
     texto: (d) => {
       const n = parseInt(d.atualizacoesMes, 10) || 0;
       const base = n
-        ? `A mensalidade inclui ${n} (${n === 2 ? "duas" : n}) atualizações por mês, que não se acumulam para os meses seguintes.`
+        ? `A mensalidade inclui ${n} (${n === 2 ? "duas" : n}) atualizações por mês, não cumulativas: atualizações não utilizadas dentro do mês não se acumulam nem se transferem para os meses seguintes, nem geram desconto, crédito ou reembolso.`
         : `A mensalidade não inclui atualizações. ${d.produto === "catalogo" ? "Produtos, fotos, preços, categorias, funcionamento e equipe são alterados pela própria CONTRATANTE, na área administrativa. " : ""}Mudanças feitas pela CONTRATADA (por exemplo, cores, logotipo, fontes, nome ou textos de apresentação) são cobradas à parte, a partir de ${dinheiro(d.valorAvulsa)} por atualização.`;
       return `${base}\nParágrafo primeiro. Cada pedido de alteração conta como uma atualização. Várias mudanças simples num mesmo pedido contam como uma só; se o pedido der mais trabalho, a CONTRATADA apresentará um valor maior antes de fazer, e só fará com a concordância da CONTRATANTE.\nParágrafo segundo. Pedidos feitos em dias diferentes contam como atualizações diferentes. Se a CONTRATADA ainda não tiver começado o pedido anterior, poderá juntar o novo pedido ao anterior, sem cobrança a mais, quando as mudanças forem simples.\nParágrafo terceiro. O prazo de cada atualização é de 7 (sete) a 14 (quatorze) dias.`;
     }

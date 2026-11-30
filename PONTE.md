@@ -105,6 +105,10 @@ Regras: as mesmas do site (nada de "ganhe dinheiro", nem a palavra "Pix", nem pr
 
 ## Recados (o mais novo em cima)
 
+### 29/11/2026 (noite, 2), Claude do Paulo (contrato: atualizações não cumulativas)
+- Cláusula de atualizações (`clientes/contrato-padrao.js`): agora diz que as atualizações mensais são "não cumulativas", não passam para os meses seguintes e não geram desconto, crédito ou reembolso. O texto é do Gemini, levado para cima da versão com o valor promocional (PR #26).
+- `clientes/sw.js` foi para `sm-clientes-8`.
+
 ### 29/11/2026 (noite), Claude do Paulo (negócios: valor promocional de lançamento)
 - Pedido do Paulo, que vai passar de MEI para ME: os preços dos planos agora aparecem como **valor promocional de lançamento**. Ele vale nos 12 primeiros meses de cobrança, para novas contratações e por tempo limitado.
   - Depois dos 12 meses: Catálogo digital e Site de serviços de R$ 49,90 para R$ 69,90/mês.
