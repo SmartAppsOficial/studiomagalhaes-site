@@ -71,18 +71,24 @@
 
   /* ---------- Estado do cliente ---------- */
   let selecionados = lerLocal(CH + ':sel', []); // array de IDs de serviços
+  const qtdsSel = lerLocal(CH + ':qtds', {}); // { [servId]: qtd } para pacotes/quantidade
   const cliente = Object.assign({
     tipoAtendimento: '', profissional: '', data: '', hora: '', bairro: '', endereco: '',
     nome: '', whats: '', pagamento: '', obs: '', extras: {}
   }, lerLocal(CH + ':cliente', {}));
-  const salvarSel = () => gravarLocal(CH + ':sel', selecionados);
+  const salvarSel = () => { gravarLocal(CH + ':sel', selecionados); gravarLocal(CH + ':qtds', qtdsSel); };
   const salvarCli = () => gravarLocal(CH + ':cliente', cliente);
+  const qtdDe = id => Math.max(1, parseInt(qtdsSel[id], 10) || 1);
   const visivel = s => !s.pausado;
   const selValidos = () => selecionados.map(id => C.servico(id)).filter(s => s && visivel(s));
-  const subtotalFixo = () => selValidos().reduce((t, s) => t + (s.precoTipo !== 'orcamento' ? (+s.preco || 0) : 0), 0);
+  const subtotalFixo = () => selValidos().reduce((t, s) => {
+    if (s.precoTipo === 'orcamento') return t;
+    const q = qtdDe(s.id);
+    return t + (C.promoInfo(s, q).unitario * q);
+  }, 0);
   const temItemOrcamento = () => selValidos().some(s => s.precoTipo === 'orcamento' || !(+s.preco > 0));
   const temItemApartir = () => selValidos().some(s => s.precoTipo === 'apartir');
-  const duracaoSel = () => selValidos().reduce((t, s) => t + (+s.duracao || 0), 0);
+  const duracaoSel = () => selValidos().reduce((t, s) => t + ((+s.duracao || 0) * qtdDe(s.id)), 0);
 
   /* ---------- Avisos ---------- */
   let aviT;
@@ -221,11 +227,21 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
   const cartaoServ = s => {
     const ativo = selecionados.includes(s.id);
     const dur = C.duracaoTxt(s.duracao);
+    const pi = C.promoInfo(s, 1);
+    const tags = [];
+    if (s.destaque) tags.push('<span class="sv-tag-dest">Mais procurado</span>');
+    if (pi.ativa) {
+      if (pi.emPromoUnit) tags.push(`<span class="tag-promo">${esc(pi.etiqueta || (pi.pctOff ? `-${pi.pctOff}% OFF` : 'Promoção'))}</span>`);
+      else if (pi.faixas.length) tags.push(`<span class="tag-atacado">${esc(pi.etiqueta || 'Pacote / Qtd')}</span>`);
+      if (pi.prazoTxt) tags.push(`<span class="tag-prazo">${esc(pi.prazoTxt)}</span>`);
+    }
+    const miniPac = pi.ativa && pi.faixas.length ? `<span class="promo-atacado-mini">${esc(pi.faixas[0].rotulo || `${pi.faixas[0].qtd}+ un.`)}: ${R(pi.faixas[0].preco)} cada</span>` : '';
     return `<button type="button" class="prod${ativo ? ' selecionado' : ''}" data-servico="${esc(s.id)}">
       <span class="prod-txt">
-        ${s.destaque ? '<span class="sv-tag-dest">Mais procurado</span>' : ''}
+        ${tags.length ? `<span class="promo-tags">${tags.join('')}</span>` : ''}
         <b>${esc(s.nome)}</b>
         <p>${esc(s.desc)}</p>
+        ${miniPac}
         <span class="sv-meta-row">
           <span class="prod-preco" style="margin-top:0;padding-top:0">${C.precoTxt(s)}</span>
           ${dur ? `<span class="sv-duracao">${ic('relogio')}${esc(dur)}</span>` : ''}
@@ -517,9 +533,18 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     f.innerHTML = `<div class="folha-topo"><h3>${esc(verboAcao())}</h3><button type="button" class="fechar" data-fechar aria-label="Fechar">${ic('x')}</button></div>
     <div class="folha-corpo">
       <div class="campo"><span class="rotulo">${lista.length ? 'Serviços escolhidos' : 'Escolha um serviço (opcional)'}</span>
-        ${lista.length ? lista.map(s => `<div class="item-car">${s.foto ? `<img src="${esc(s.foto)}" alt="">` : '<span></span>'}
-          <div><b>${esc(s.nome)}</b><ul>${s.duracao ? `<li>Duração: ${esc(C.duracaoTxt(s.duracao))}</li>` : ''}</ul><div class="preco">${esc(C.precoPlanoTxt(s))}</div></div>
-          <button type="button" class="fechar" style="width:36px;height:36px" data-tirar-serv="${esc(s.id)}" aria-label="Remover">${ic('lixo')}</button></div>`).join('')
+        ${lista.length ? lista.map(s => {
+          const q = qtdDe(s.id), pi = C.promoInfo(s, q), temFx = pi.ativa && pi.faixas.length > 0;
+          const totalS = pi.unitario > 0 ? pi.unitario * q : 0;
+          const econ = pi.economizouUnit > 0 ? `<div class="car-econ">${pi.faixaAtiva ? `${esc(pi.faixaAtiva.rotulo || `Pacote ${pi.faixaAtiva.qtd}+`)}: ${R(pi.unitario)} cada` : 'Preço promocional'} · economia de ${R(pi.economizouUnit * q)}</div>` : '';
+          const dica = pi.proximaFaixa ? `<button type="button" class="car-dica-atac" data-serv-qtd-set="${esc(s.id)}" data-qtd-alvo="${pi.proximaFaixa.qtd}">${esc(pi.proximaFaixa.rotulo || `Leve ${pi.proximaFaixa.qtd}+`)}: ${R(pi.proximaFaixa.preco)} cada →</button>` : '';
+          return `<div class="item-car">${s.foto ? `<img src="${esc(s.foto)}" alt="">` : '<span></span>'}
+          <div><b>${q > 1 ? `${q}x ` : ''}${esc(s.nome)}</b><ul>${s.duracao ? `<li>Duração: ${esc(C.duracaoTxt(s.duracao * q))}</li>` : ''}</ul>
+            <div class="preco">${totalS > 0 ? `${s.precoTipo === 'apartir' ? 'a partir de ' : ''}${R(totalS)}` : 'Sob orçamento'}</div>${econ}${dica}</div>
+          <div style="display:flex;align-items:center;gap:4px">
+            ${temFx || q > 1 ? `<span class="passo-qtd"><button type="button" data-serv-qtd="${esc(s.id)}" data-passo="-1" aria-label="Menos">${ic(q === 1 ? 'lixo' : 'menos')}</button><span>${q}</span><button type="button" data-serv-qtd="${esc(s.id)}" data-passo="1" aria-label="Mais">${ic('mais')}</button></span>`
+              : `<button type="button" class="fechar" style="width:36px;height:36px" data-tirar-serv="${esc(s.id)}" aria-label="Remover">${ic('lixo')}</button>`}
+          </div></div>`; }).join('')
           : `<p class="vazio" style="padding:14px 8px">Você pode enviar uma solicitação geral ou selecionar serviços abaixo.</p>`}
       </div>
 
@@ -587,7 +612,20 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
   folhaAg.addEventListener('click', e => {
     if (e.target.closest('[data-fechar]')) { fecharFolhas(); return; }
     const rm = e.target.closest('[data-tirar-serv]');
-    if (rm) { selecionados = selecionados.filter(x => x !== rm.dataset.tirarServ); salvarSel(); renderServicos(); renderBarra(); manterRolagem(renderAgenda); return; }
+    if (rm) { selecionados = selecionados.filter(x => x !== rm.dataset.tirarServ); delete qtdsSel[rm.dataset.tirarServ]; salvarSel(); renderServicos(); renderBarra(); manterRolagem(renderAgenda); return; }
+    const sq = e.target.closest('[data-serv-qtd]');
+    if (sq) {
+      const sid = sq.dataset.servQtd, prox = qtdDe(sid) + +sq.dataset.passo;
+      if (prox <= 0) { selecionados = selecionados.filter(x => x !== sid); delete qtdsSel[sid]; }
+      else qtdsSel[sid] = Math.min(99, prox);
+      salvarSel(); renderServicos(); renderBarra(); manterRolagem(renderAgenda); return;
+    }
+    const sqs = e.target.closest('[data-serv-qtd-set]');
+    if (sqs) {
+      const sid = sqs.dataset.servQtdSet;
+      qtdsSel[sid] = Math.max(1, Math.min(99, +sqs.dataset.qtdAlvo || 1));
+      salvarSel(); renderBarra(); manterRolagem(renderAgenda); return;
+    }
     if (e.target.closest('[data-aplicar-cupom]')) {
       const cod = String($('[data-cupom-in]', folhaAg)?.value || '').trim().toUpperCase().replace(/\s+/g, '');
       cupomDigitado = cod; cupomErro = '';
@@ -638,7 +676,7 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     const provOnline = sub > 0 ? nomePagOnline() : '';
     const extrasResumo = (N.camposSolicitacao || []).map(cp => [cp.rotulo, String((cliente.extras || {})[cp.id] || '').trim()]).filter(([, v]) => v);
     const sol = C.registrarSolicitacao({
-      servicos: lista.map(s => ({ id: s.id, nome: s.nome, preco: s.precoTipo === 'orcamento' ? 0 : (+s.preco || 0), precoTipo: s.precoTipo || 'fixo', duracao: +s.duracao || 0 })),
+      servicos: lista.map(s => { const q = qtdDe(s.id), pi = C.promoInfo(s, q); return { id: s.id, nome: q > 1 ? `${q}x ${s.nome}` : s.nome, preco: s.precoTipo === 'orcamento' ? 0 : Math.round(pi.unitario * q * 100) / 100, precoTipo: s.precoTipo || 'fixo', duracao: (+s.duracao || 0) * q }; }),
       subtotal: sub, desconto, cupom: cupom ? cupomCod : '', total, temOrcamento: temItemOrcamento() || !lista.length,
       tipoAtendimento: cliente.tipoAtendimento,
       profissional: cliente.profissional || '',
@@ -655,7 +693,11 @@ ${N.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       const m = [];
       if (C.modoAmostra) m.push('⚠️ *[PRÉVIA DE TESTE · STUDIO MAGALHÃES — NÃO É SITE OFICIAL]*', '');
       m.push(`*${ehOrcamento() ? 'Orçamento' : 'Agendamento'} nº ${sol.numero} · ${V.nome}*`, '');
-      if (lista.length) lista.forEach(s => m.push(`• *${s.nome}* (${C.precoPlanoTxt(s)}${s.duracao ? ` · ${C.duracaoTxt(s.duracao)}` : ''})`));
+      if (lista.length) lista.forEach(s => {
+        const q = qtdDe(s.id), pi = C.promoInfo(s, q);
+        const valTxt = s.precoTipo === 'orcamento' ? 'Sob orçamento' : `${s.precoTipo === 'apartir' ? 'a partir de ' : ''}${R(pi.unitario * q)}${pi.faixaAtiva ? ` · ${pi.faixaAtiva.rotulo || `Pacote ${pi.faixaAtiva.qtd}+`}` : pi.emPromoUnit ? ' · Promoção' : ''}`;
+        m.push(`• *${q > 1 ? `${q}x ` : ''}${s.nome}* (${valTxt}${s.duracao ? ` · ${C.duracaoTxt(s.duracao * q)}` : ''})`);
+      });
       else m.push('• Solicitação geral de atendimento');
       if (sol.profissional) m.push(`*Profissional:* ${sol.profissional}`);
       if (sol.dataDesejada) m.push(`*Data:* ${dataBR(sol.dataDesejada)}${sol.horaDesejada ? ` às ${sol.horaDesejada}` : ''}`);

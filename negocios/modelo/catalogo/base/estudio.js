@@ -461,10 +461,10 @@
     },
     {
       id: 'premium-2at', tag: 'Completo + manutenção', nome: 'Site premium + 2 atualizações/mês', mensal: 199.9, cheio: 249.9, criacao: 490,
-      resumo: 'Criação a partir de R$ 490 · 2 atualizações mensais incluídas.',
+      resumo: 'Criação a partir de R$ 490 · 2 atualizações/mês (não cumulativas).',
       inclusos: [
         'Tudo do Site premium multi-páginas personalizado',
-        '2 atualizações mensais incluídas (banners, textos, campanhas, ajustes)',
+        '2 atualizações mensais incluídas — não cumulativas (não acumulam para o mês seguinte)',
         'Correção de erros e emergências não contam como atualização'
       ]
     }

@@ -333,8 +333,8 @@
       inclusos: ['Site personalizado com nome, logo, cores, fonte e animação 3D escolhidos', 'Serviços, equipe, galeria, depoimentos, FAQ e agendamento/orçamento no WhatsApp', 'Área do negócio com senha: dono + até 3 profissionais/funcionários', 'Cupons de 1 uso, QR Code e lembrete de horário pronto no WhatsApp', 'Correção de erros e suporte técnico sempre gratuitos'] },
     { id: 'premium-base', tag: 'Site completo', nome: 'Site premium', mensal: 79.9, cheio: 119.9, criacao: 490, resumo: 'Criação a partir de R$ 490 · atualizações avulsas à parte.',
       inclusos: ['Site completo multi-páginas personalizado com animações 3D do ramo', 'Painel para editar serviços, cores, logo, frases e faixa de avisos', 'Correção de erros e emergências sempre gratuitos'] },
-    { id: 'premium-2at', tag: 'Completo + manutenção', nome: 'Site premium + 2 atualizações/mês', mensal: 199.9, cheio: 249.9, criacao: 490, resumo: 'Criação a partir de R$ 490 · 2 atualizações mensais incluídas.',
-      inclusos: ['Tudo do Site premium multi-páginas personalizado', '2 atualizações mensais incluídas (banners, textos, campanhas)', 'Correção de erros e emergências não contam como atualização'] }
+    { id: 'premium-2at', tag: 'Completo + manutenção', nome: 'Site premium + 2 atualizações/mês', mensal: 199.9, cheio: 249.9, criacao: 490, resumo: 'Criação a partir de R$ 490 · 2 atualizações/mês (não cumulativas).',
+      inclusos: ['Tudo do Site premium multi-páginas personalizado', '2 atualizações mensais incluídas — não cumulativas (não acumulam para o mês seguinte)', 'Correção de erros e emergências não contam como atualização'] }
   ];
   const prop = { planoId: 'servicos', pagOnline: !!C.visual.pagOnline, pagProvedor: C.visual.pagOnline || 'mercadopago', dominio: false, funcExtras: 0, chatIA: false, formaPag: 'Pix' };
   const R = C.dinheiro;

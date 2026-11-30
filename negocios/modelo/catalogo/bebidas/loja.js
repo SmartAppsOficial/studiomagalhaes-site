@@ -92,9 +92,9 @@ window.LOJA = {
     produtos: [
       { id: 'c-puro-malte', cat: 'cervejas', nome: 'Cerveja Puro Malte Lata 350 ml', desc: 'Leve, refrescante e sempre na temperatura certa. Peça unidade, pack com 6 ou fardo com 12.', preco: 5.5, foto: 'fotos/cerveja-pack.jpg', grupos: ['un-fardo', 'temperatura'], destaque: true },
       { id: 'c-longneck', cat: 'cervejas', nome: 'Cerveja Premium Long Neck 330 ml', desc: 'Puro malte importada/premium. Escolha gelada ou natural, unidade ou pack.', preco: 7.5, foto: 'fotos/longneck.jpg', grupos: ['un-long', 'temperatura'], destaque: true },
-      { id: 'c-ipa', cat: 'cervejas', nome: 'Cerveja Artesanal IPA 473 ml', desc: 'Notas cítricas e amargor equilibrado para quem curte artesanal.', preco: 16.9, foto: 'fotos/cerveja-ipa.jpg', grupos: ['temperatura'] },
+      { id: 'c-ipa', cat: 'cervejas', nome: 'Cerveja Artesanal IPA 473 ml', desc: 'Notas cítricas e amargor equilibrado para quem curte artesanal. Preço de atacado a partir de 6 unidades.', preco: 16.9, foto: 'fotos/cerveja-ipa.jpg', grupos: ['temperatura'], destaque: true, promo: { ativa: true, semTempo: true, faixas: [{ qtd: 6, preco: 14.5, rotulo: 'Pack 6+' }, { qtd: 12, preco: 12.9, rotulo: 'Atacado 12+' }] } },
 
-      { id: 'cb-churrasco', cat: 'combos-beb', nome: 'Combo Churrasco (24 latas + gelo 5 kg)', desc: 'Duas caixas com 12 latas puro malte trincando + saco de gelo filtrado.', preco: 119.9, foto: 'fotos/combo-cerveja.jpg', grupos: ['temperatura'], destaque: true },
+      { id: 'cb-churrasco', cat: 'combos-beb', nome: 'Combo Churrasco (24 latas + gelo 5 kg)', desc: 'Duas caixas com 12 latas puro malte trincando + saco de gelo filtrado.', preco: 119.9, foto: 'fotos/combo-cerveja.jpg', grupos: ['temperatura'], destaque: true, promo: { ativa: true, semTempo: false, inicio: '2026-11-29T00:00', fim: '2026-12-31T23:59', preco: 99.9, etiqueta: 'Oferta relâmpago' } },
       { id: 'cb-gin', cat: 'combos-beb', nome: 'Combo Gin + 4 Tônicas + Gelo', desc: 'Garrafa 750 ml + 4 tônicas geladas + gelo de coco para montar seus drinks.', preco: 139.9, foto: 'fotos/combo-gin.jpg', grupos: ['acompanha-drink'], destaque: true },
 
       { id: 'd-whisky', cat: 'destilados', nome: 'Whisky Escocês 8 anos (1 litro)', desc: 'Original lacrado com selo. Adicione gelo ou energético se quiser.', preco: 118, foto: 'fotos/whisky.jpg', grupos: ['acompanha-drink'] },

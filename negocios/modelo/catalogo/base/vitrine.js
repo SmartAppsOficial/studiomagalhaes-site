@@ -225,12 +225,31 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
   }
   const produtosDa = cid => D().produtos.filter(p => p.cat === cid && visivel(p));
   const precoTexto = p => {
+    const pi = C.promoInfo(p, 1);
     const min = C.precoMinimo(p);
     const varia = (p.grupos || []).some(g => { const gr = C.grupo(g); return gr && gr.tipo === 'um' && gr.obrig && gr.itens.some(i => +i.preco !== +gr.itens[0].preco); });
-    return varia ? `<small>a partir de</small>${R(min)}` : R(min);
+    const de = pi.emPromoUnit && pi.original > pi.unitario ? `<span class="preco-de">${R(pi.original + (min - pi.unitario))}</span>` : '';
+    return varia ? `${de}<small>a partir de</small>${R(min)}` : `${de}${R(min)}`;
+  };
+  const tagsPromoCard = p => {
+    const pi = C.promoInfo(p, 1);
+    const tags = [];
+    if (p.pecaUnica) tags.push('<span class="etiqueta-unica">Peça única</span>');
+    if (pi.ativa) {
+      if (pi.emPromoUnit) tags.push(`<span class="tag-promo">${esc(pi.etiqueta || (pi.pctOff ? `-${pi.pctOff}% OFF` : 'Promoção'))}</span>`);
+      else if (pi.faixas.length) tags.push(`<span class="tag-atacado">${esc(pi.etiqueta || 'Atacado / Qtd')}</span>`);
+      if (pi.prazoTxt) tags.push(`<span class="tag-prazo">${esc(pi.prazoTxt)}</span>`);
+    }
+    return tags.length ? `<span class="promo-tags">${tags.join('')}</span>` : '';
+  };
+  const miniAtacadoCard = p => {
+    const pi = C.promoInfo(p, 1);
+    if (!pi.ativa || !pi.faixas.length) return '';
+    const f = pi.faixas[0];
+    return `<span class="promo-atacado-mini">${esc(f.rotulo || `${f.qtd}+ un.`)}: ${R(f.preco)}/un</span>`;
   };
   const cartao = p => `<button type="button" class="prod${p.esgotado ? ' esgotado' : ''}" data-produto="${esc(p.id)}"${p.esgotado ? ' aria-disabled="true"' : ''}>
-      <span class="prod-txt">${p.pecaUnica ? '<span class="etiqueta-unica">Peça única</span>' : ''}<b>${esc(p.nome)}</b><p>${esc(p.desc)}</p><span class="prod-preco">${precoTexto(p)}</span></span>
+      <span class="prod-txt">${tagsPromoCard(p)}<b>${esc(p.nome)}</b><p>${esc(p.desc)}</p>${miniAtacadoCard(p)}<span class="prod-preco">${precoTexto(p)}</span></span>
       <span class="prod-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : ''}<span class="prod-mais" data-rapido>${ic('mais')}</span></span>
     </button>`;
   let termo = '';
@@ -242,8 +261,9 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     const dest = $('[data-destaques]');
     dest.hidden = !!busca || !destaques.length;
     dest.innerHTML = `<div class="secao-cab"><h2>Mais pedidos</h2><small>arraste para o lado</small></div>
-      <div class="trilho">${destaques.map(p => `<button type="button" class="destaque" data-produto="${esc(p.id)}">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : ''}
-        <span class="etiqueta">Destaque</span><span class="destaque-txt"><b>${esc(p.nome)}</b><span>${precoTexto(p).replace(/<small>.*?<\/small>/, 'a partir de ')}</span></span></button>`).join('')}</div>`;
+      <div class="trilho">${destaques.map(p => { const pi = C.promoInfo(p, 1); const seloD = pi.ativa && pi.emPromoUnit ? (pi.pctOff ? `-${pi.pctOff}% OFF` : 'Promo') : (pi.ativa && pi.faixas.length ? `Atacado ${pi.faixas[0].qtd}+` : 'Destaque');
+        return `<button type="button" class="destaque" data-produto="${esc(p.id)}">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : ''}
+        <span class="etiqueta">${esc(seloD)}</span><span class="destaque-txt"><b>${esc(p.nome)}</b><span>${R(C.precoMinimo(p))}</span></span></button>`; }).join('')}</div>`;
     const bate = p => !busca || (p.nome + ' ' + p.desc).toLowerCase().includes(busca);
     const html = cats.map(c => {
       const lista = produtosDa(c.id).filter(bate);
@@ -449,6 +469,23 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     const falta = faltando();
     const faltaPasso = porPassos ? faltando([listaGrupos[passo].id]) : falta;
     const total = C.precoItem(montando) * montando.qtd;
+    const pi = C.promoInfo(p, montando.qtd);
+    const promoBoxHTML = pi.ativa ? `<div class="promo-box">
+      <div class="promo-box-cab">
+        <b>${pi.emPromoUnit ? `${esc(pi.etiqueta || 'Produto em promoção')}${pi.pctOff ? ` · -${pi.pctOff}%` : ''}` : 'Desconto por quantidade / Atacado'}</b>
+        ${pi.prazoTxt ? `<span class="tag-prazo">${esc(pi.prazoTxt)}</span>` : '<span class="tag-atacado">Promoção ativa</span>'}
+      </div>
+      ${pi.economizouUnit > 0 ? `<div style="font-size:.86rem"><span class="preco-de">${R(pi.original)}/un</span> <b style="color:var(--p)">${R(pi.unitario)}/un</b> <span style="color:#166534;font-weight:700">(economize ${R(pi.economizouUnit * montando.qtd)})</span></div>` : ''}
+      ${pi.faixas.length ? `<div class="promo-faixas">${pi.faixas.map(fx => {
+        const pct = pi.original > 0 ? Math.round(((pi.original - fx.preco) / pi.original) * 100) : 0;
+        const ativo = pi.faixaAtiva && pi.faixaAtiva.qtd === fx.qtd;
+        return `<button type="button" class="promo-faixa" data-qtd-set="${fx.qtd}" aria-pressed="${!!ativo}">
+          <small>${esc(fx.rotulo || `Leve ${fx.qtd}+ un.`)}</small>
+          <b>${R(fx.preco)}/un</b>
+          <span>${pct ? `-${pct}% OFF` : 'Preço atacado'}</span>
+        </button>`;
+      }).join('')}</div>` : ''}
+    </div>` : '';
     const obsPlaceholder = T.obsPlaceholder || 'Ex.: bem passada, sem orégano';
     const medidas = p.medidas === false ? null : (p.medidas || D().medidas || null);
     const medidasHTML = medidas && medidas.linhas && medidas.linhas.length ? `<details class="medidas-box"><summary>${esc(medidas.titulo || 'Tabela de medidas')}</summary>
@@ -464,6 +501,7 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       <div class="pf-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<button type="button" class="fechar" data-fechar aria-label="Fechar">${ic('x')}</button></div>
       ${p.pecaUnica ? '<span class="etiqueta-unica" style="margin-bottom:6px">Peça única · estoque exclusivo</span>' : ''}
       <h3 class="pf-nome">${esc(p.nome)}</h3><p class="pf-desc">${esc(p.desc)}</p>
+      ${promoBoxHTML}
       ${medidasHTML}
       ${passosHTML}
       ${gruposHTML}
@@ -549,7 +587,9 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
       montando.passo = alvo; renderProduto(); return;
     }
     const q = e.target.closest('[data-qtd]');
-    if (q) { montando.qtd = Math.max(1, Math.min(50, montando.qtd + +q.dataset.qtd)); const y = $('[data-folha="produto"] .folha-corpo').scrollTop; renderProduto(); $('[data-folha="produto"] .folha-corpo').scrollTop = y; return; }
+    if (q) { montando.qtd = Math.max(1, Math.min(999, montando.qtd + +q.dataset.qtd)); const y = $('[data-folha="produto"] .folha-corpo').scrollTop; renderProduto(); $('[data-folha="produto"] .folha-corpo').scrollTop = y; return; }
+    const qs = e.target.closest('[data-qtd-set]');
+    if (qs) { montando.qtd = Math.max(1, Math.min(999, +qs.dataset.qtdSet || 1)); const y = $('[data-folha="produto"] .folha-corpo').scrollTop; renderProduto(); $('[data-folha="produto"] .folha-corpo').scrollTop = y; return; }
     if (e.target.closest('[data-adicionar]') && !faltando().length) {
       const { passo, ...itemLimpo } = montando;
       adicionar(itemLimpo);
@@ -628,8 +668,11 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     const temCupons = (D().cupons || []).some(c => c.ativo !== false);
     const totalFinal = Math.max(0, Math.round((sub - desconto + taxa) * 100) / 100);
     const abaixo = l.pedidoMinimo && sub < l.pedidoMinimo;
-    const lista = itens.map(it => { const p = C.produto(it.produto); return `<div class="item-car">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : '<span></span>'}
-        <div><b>${esc(p.nome)}</b><ul>${C.detalhes(it).map(d => `<li>${esc(d)}</li>`).join('')}</ul><div class="preco">${R(C.precoItem(it) * it.qtd)}</div></div>
+    const lista = itens.map(it => { const p = C.produto(it.produto), pi = C.promoInfo(p, it.qtd);
+        const econ = pi.economizouUnit > 0 ? `<div class="car-econ">${pi.faixaAtiva ? `${esc(pi.faixaAtiva.rotulo || `Atacado ${pi.faixaAtiva.qtd}+`)}: ${R(pi.unitario)}/un` : 'Preço promocional'} · economia de ${R(pi.economizouUnit * it.qtd)}</div>` : '';
+        const dica = pi.proximaFaixa ? `<button type="button" class="car-dica-atac" data-car-set="${it.uid}" data-qtd-alvo="${pi.proximaFaixa.qtd}">Leve +${pi.proximaFaixa.qtd - it.qtd} un. e pague ${R(pi.proximaFaixa.preco)}/un →</button>` : '';
+        return `<div class="item-car">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : '<span></span>'}
+        <div><b>${esc(p.nome)}</b><ul>${C.detalhes(it).map(d => `<li>${esc(d)}</li>`).join('')}</ul><div class="preco">${R(C.precoItem(it) * it.qtd)}</div>${econ}${dica}</div>
         <span class="passo-qtd"><button type="button" data-car="${it.uid}" data-passo="-1" aria-label="Menos">${ic(it.qtd === 1 ? 'lixo' : 'menos')}</button><span>${it.qtd}</span><button type="button" data-car="${it.uid}" data-passo="1" aria-label="Mais">${ic('mais')}</button></span></div>`; }).join('');
     f.innerHTML = `<div class="folha-topo"><h3>Seu pedido</h3><button type="button" class="fechar" data-fechar aria-label="Fechar">${ic('x')}</button></div>
     <div class="folha-corpo">
@@ -698,6 +741,12 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     if (e.target.closest('[data-calc-frete]')) { consultarCep(cliente.cep); return; }
     const fr = e.target.closest('[data-frete]');
     if (fr) { cliente.freteServ = fr.dataset.frete; salvarCliente(); manterRolagem(renderCarrinho); return; }
+    const cs = e.target.closest('[data-car-set]');
+    if (cs) {
+      const it = carrinho.find(c => c.uid === cs.dataset.carSet);
+      if (it) { it.qtd = Math.max(1, +cs.dataset.qtdAlvo || it.qtd); salvarCarrinho(); renderBarra(); manterRolagem(renderCarrinho); }
+      return;
+    }
     const b = e.target.closest('[data-car],[data-tipo],[data-pag],[data-enviar]'); if (!b) return;
     if (b.dataset.car) {
       const it = carrinho.find(c => c.uid === b.dataset.car); if (!it) return;
@@ -748,7 +797,13 @@ ${L.demo ? `<div class="demo-faixa" data-faixa></div>` : ''}
     const { desconto, motivo: cupomMotivo } = calcularCupom(sub);
     if (cupomCod && cupomMotivo) { cupomErro = cupomMotivo; erroEnvio = cupomMotivo; manterRolagem(renderCarrinho); $('[data-erro]', folhaCar)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const total = Math.max(0, cent(sub - desconto + taxa));
-    const linhasItens = itens.map(it => ({ nome: C.produto(it.produto).nome, qtd: it.qtd, detalhes: C.detalhes(it), total: cent(C.precoItem(it) * it.qtd), produto: it.produto }));
+    const linhasItens = itens.map(it => {
+      const prd = C.produto(it.produto), pi = C.promoInfo(prd, it.qtd);
+      const dets = [...C.detalhes(it)];
+      if (pi.faixaAtiva) dets.push(`${pi.faixaAtiva.rotulo || `Atacado ${pi.faixaAtiva.qtd}+`}: ${R(pi.unitario)}/un (economia de ${R(pi.economizouUnit * it.qtd)})`);
+      else if (pi.emPromoUnit && pi.economizouUnit > 0) dets.push(`Promoção: ${R(pi.unitario)}/un (de ${R(pi.original)})`);
+      return { nome: prd.nome, qtd: it.qtd, detalhes: dets, total: cent(C.precoItem(it) * it.qtd), produto: it.produto };
+    });
     const provOnline = nomePagOnline();
     const pedido = C.registrarPedido({
       itens: linhasItens, subtotal: sub, desconto, cupom: desconto > 0 ? cupomCod : '', taxa, total, tipo: cliente.tipo, mesa: cliente.tipo === 'mesa' ? MESA : '',
